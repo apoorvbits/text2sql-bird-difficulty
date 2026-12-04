@@ -1,0 +1,4170 @@
+question_id,db_id,difficulty,correct,status,gold_status,prompt_tokens,out_tokens,done_reason,pred_sql,in_alt,db_same,question_changed,evidence_changed,sql_changed,difficulty_alt
+4,california_schools,moderate,0,ok,ok,1014,40,stop,"SELECT Phone 
+FROM schools 
+WHERE Charter = 1 
+  AND FundingType = 'Direct Charter' 
+  AND OpenDate > '2000-01-01';",1,1,0,0,0,moderate
+8,california_schools,simple,0,error:no such column: f.FRPM_Count_K_12,ok,998,66,stop,"SELECT 
+    s.NumTstTakr, 
+    f.FRPM_Count_K_12
+FROM 
+    satscores s
+JOIN 
+    frpm f ON s.cds = f.CDSCode
+ORDER BY 
+    f.FRPM_Count_K_12 DESC
+LIMIT 1;",1,1,1,1,1,challenging
+14,california_schools,simple,0,"error:near ""("": syntax error",ok,1013,69,stop,"SELECT T1.NCESSchool, T1.Enrollment (Ages 5-17)
+FROM schools AS T1
+JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode
+ORDER BY T1.Enrollment (Ages 5-17) DESC
+LIMIT 5;",1,1,0,0,0,simple
+15,california_schools,simple,1,ok,ok,985,58,stop,"SELECT dname, MAX(AvgScrRead) AS max_avg_scr_read
+FROM satscores
+WHERE rtype = 'D' AND AvgScrRead IS NOT NULL
+GROUP BY dname
+ORDER BY max_avg_scr_read DESC
+LIMIT 1;",1,1,0,0,1,simple
+19,california_schools,simple,0,ok,ok,991,67,stop,"SELECT T1.Phone
+FROM schools AS T1
+JOIN satscores AS T2 ON T1.CDSCode = T2.cds
+WHERE T2.rtype = 'S' AND T2.rtype = 'S'
+ORDER BY T2.AvgScrMath DESC
+LIMIT 1;",1,1,1,1,1,challenging
+27,california_schools,moderate,0,ok,ok,1025,79,stop,"SELECT 
+    s.School, 
+    s.Phone AS CommunicationNumber, 
+    ss.AvgScrWrite
+FROM 
+    schools s
+JOIN 
+    satscores ss ON s.CDSCode = ss.cds
+WHERE 
+    s.OpenDate > '1991-12-31' OR s.ClosedDate < '2000-01-01';",1,1,0,0,0,moderate
+28,california_schools,challenging,0,ok,ok,1046,154,stop,"SELECT 
+    s.School, 
+    s.DOCType
+FROM 
+    frpm f
+JOIN 
+    schools s ON f.CDSCode = s.CDSCode
+WHERE 
+    s.FundingType = 'Locally Funded'
+    AND (f.`Enrollment (K-12)` - f.`Enrollment (Ages 5-17)`) > (
+        SELECT 
+            AVG(f.`Enrollment (K-12)` - f.`Enrollment (Ages 5-17)`)
+        FROM 
+            frpm f
+        JOIN 
+            schools s ON f.CDSCode = s.CDSCode
+        WHERE 
+            s.FundingType = 'Locally Funded'
+    );",1,1,0,0,0,challenging
+34,california_schools,moderate,1,ok,ok,1033,99,stop,"SELECT 
+    (SELECT T2.`Free Meal Count (Ages 5-17)` / T2.`Enrollment (Ages 5-17)` 
+     FROM schools AS T1 
+     INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode 
+     WHERE T1.`AdmFName1` = 'Kacey' AND T1.`AdmLName1` = 'Gibson')",1,1,0,0,0,moderate
+35,california_schools,moderate,0,error:no such column: AdmEmail1,ok,1038,40,stop,"SELECT AdmEmail1 
+FROM frpm 
+WHERE CharterSchool (Y/N) = 1 
+ORDER BY Enrollment (K-12) ASC 
+LIMIT 1;",1,1,0,1,1,moderate
+36,california_schools,challenging,0,ok,ok,1036,164,stop,"SELECT 
+    s.AdmFName1, s.AdmLName1, s.AdmEmail1, s.AdmFName2, s.AdmLName2, s.AdmEmail2, s.AdmFName3, s.AdmLName3, s.AdmEmail3
+FROM 
+    schools s
+JOIN 
+    satscores ss ON s.CDSCode = ss.cds
+WHERE 
+    ss.NumGE1500 = (SELECT MAX(NumGE1500) FROM satscores)
+ORDER BY 
+    s.AdmFName1, s.AdmLName1, s.AdmFName2, s.AdmLName2, s.AdmFName3, s.AdmLName3
+LIMIT 1;",1,1,0,0,0,challenging
+40,california_schools,moderate,0,ok,ok,998,73,stop,"SELECT T1.Phone 
+FROM schools AS T1 
+INNER JOIN satscores AS T2 
+ON T1.CDSCode = T2.cds 
+WHERE T2.rtype = 'D' AND T2.dname = 'Fresno Unified' 
+ORDER BY T2.AvgScrRead ASC 
+LIMIT 1;",1,1,0,0,0,moderate
+47,california_schools,moderate,0,ok,ok,1035,52,stop,"SELECT 
+    COUNT(CDSCode) / 12 AS MonthlyAverage
+FROM 
+    schools
+WHERE 
+    County = 'Alameda' AND 
+    DOC = 52 AND 
+    OpenDate LIKE '%1980%';",1,1,0,0,0,moderate
+62,california_schools,challenging,0,ok,ok,1068,82,stop,"SELECT COUNT(DISTINCT T1.CDSCode)
+FROM frpm AS T1
+JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T2.County = 'Los Angeles'
+  AND T1.`Percent (%) Eligible Free (K-12)` < 0.18
+  AND T2.Charter = 0;",1,1,1,1,1,challenging
+65,california_schools,moderate,0,ok,ok,1024,71,stop,"SELECT 
+    (COUNT(CASE WHEN FundingType = 'Locally Funded' THEN 1 END) * 100.0 / 
+     COUNT(CASE WHEN County = 'Santa Clara' THEN 1 END)) AS LocallyFundedPercentage
+FROM 
+    schools
+WHERE 
+    County = 'Santa Clara';",1,1,1,1,0,moderate
+67,california_schools,simple,0,ok,ok,995,38,stop,"SELECT COUNT(CDSCode) 
+FROM schools 
+WHERE County = 'San Francisco' AND StatusType = 'Closed' AND ClosedDate LIKE '%1989%';",1,1,0,0,0,simple
+72,california_schools,moderate,0,error:no such column: T1.School Name,ok,1017,99,stop,"SELECT COUNT(T2.`Enrollment (Ages 5-17)`)
+FROM schools AS T1
+INNER JOIN frpm AS T2
+ON T1.CDSCode = T2.CDSCode
+WHERE T1.`School Name` = 'State Special School'
+AND T1.County = 'Fremont'
+AND T2.`Academic Year` = '2014-2015'
+AND T1.EdOpsCode = 'SSS';",1,1,0,0,0,moderate
+74,california_schools,moderate,0,error:no such column: T1.Low_Grade,ok,1017,62,stop,"SELECT T1.Low_Grade
+FROM frpm AS T1
+JOIN schools AS T2
+ON T1.CDSCode = T2.CDSCode
+WHERE T2.NCESDist = '0613360' AND T2.EdOpsCode = 'SPECON';",1,1,0,0,0,moderate
+75,california_schools,simple,0,error:no such column: T2.County Code,ok,1002,73,stop,"SELECT T1.`Educational Option Type`, T1.`School Name`
+FROM frpm AS T1
+JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode
+WHERE T1.`NSLP Provision Status` = 'Breakfast Provision 2' AND T2.`County Code` = 37;",1,1,0,0,0,simple
+77,california_schools,moderate,0,error:no such column: s.LowGrade,ok,1055,89,stop,"SELECT 
+    s.CDSCode,
+    s.School,
+    f.`Percent (%) Eligible FRPM (Ages 5-17)`
+FROM 
+    schools s
+JOIN 
+    frpm f ON s.CDSCode = f.CDSCode
+WHERE 
+    s.County = 'Los Angeles' AND 
+    s.LowGrade = 'K' AND 
+    s.HighGrade = '9';",1,1,1,1,1,challenging
+81,california_schools,moderate,0,error:no such column: Low Grade,ok,1012,45,stop,"SELECT 
+    City, 
+    `Low Grade`, 
+    School Name
+FROM 
+    schools
+WHERE 
+    State = 'CA'
+ORDER BY 
+    Latitude ASC
+LIMIT 1;",1,1,0,0,0,moderate
+83,california_schools,challenging,1,ok,ok,1072,106,stop,"SELECT 
+    s.City, 
+    COUNT(DISTINCT s.CDSCode) AS num_schools
+FROM 
+    schools s
+JOIN 
+    frpm f ON s.CDSCode = f.CDSCode
+WHERE 
+    s.Magnet = 1 AND 
+    f.`Low Grade` = 'K' AND 
+    f.`High Grade` = '8' AND 
+    f.`NSLP Provision Status` = 'Multiple Provision Types'
+GROUP BY 
+    s.City",1,1,0,0,0,challenging
+85,california_schools,moderate,0,"error:near ""("": syntax error",ok,1040,78,stop,"SELECT 
+    T1.District Code, 
+    T2.Percent (%) Eligible Free (K-12) 
+FROM 
+    frpm AS T1 
+INNER JOIN 
+    schools AS T2 
+ON 
+    T1.CDSCode = T2.CDSCode 
+WHERE 
+    T2.AdmFName1 = 'Alusine';",1,1,0,0,1,moderate
+87,california_schools,challenging,0,ok,ok,1078,77,stop,"SELECT AdmEmail1, AdmEmail2, AdmEmail3
+FROM schools
+WHERE County = 'San Bernardino'
+  AND District = 'San Bernardino City Unified'
+  AND OpenDate BETWEEN '2009-01-01' AND '2010-12-31'
+  AND SOC = 62
+  AND DOC = 54;",1,1,1,1,1,challenging
+89,financial,moderate,0,ok,ok,745,88,stop,"SELECT COUNT(DISTINCT a.account_id) 
+FROM account a 
+JOIN disp d ON a.account_id = d.account_id 
+JOIN client c ON d.client_id = c.client_id 
+JOIN district d2 ON c.district_id = d2.district_id 
+WHERE a.frequency = 'POPLATEK PO OBRATU' 
+AND d2.A3 = 'Východní Čechy';",1,1,0,0,0,moderate
+93,financial,moderate,0,ok,ok,743,50,stop,"SELECT COUNT(client_id) 
+FROM client 
+JOIN district ON client.district_id = district.district_id 
+WHERE gender = 'M' AND A3 = 'North Bohemia' AND A11 > 8000;",1,1,0,0,1,moderate
+94,financial,challenging,0,error:no such column: T2.A11,ok,780,90,stop,"SELECT 
+    T1.account_id,
+    (SELECT MAX(A11) - MIN(A11) FROM district) AS gap
+FROM 
+    account AS T1
+INNER JOIN 
+    client AS T2 ON T1.district_id = T2.district_id
+WHERE 
+    T2.gender = 'F'
+ORDER BY 
+    T2.birth_date DESC, T2.A11 ASC
+LIMIT 1;",1,1,0,0,1,challenging
+97,financial,simple,0,ok,ok,736,58,stop,"SELECT T1.client_id 
+FROM disp AS T1 
+JOIN trans AS T2 ON T1.account_id = T2.account_id 
+WHERE T2.type = 'POPLATEK PO OBRATU' AND T1.type = 'Disponent';",1,1,1,1,1,challenging
+101,financial,simple,0,ok,ok,719,34,stop,"SELECT account_id
+FROM account
+WHERE date = (SELECT MIN(date) 
+              FROM account 
+              WHERE date LIKE '1995%');",1,1,0,0,1,simple
+102,financial,simple,0,error:no such column: amount,ok,729,30,stop,"SELECT account_id
+FROM account
+WHERE date < '1997-01-01'
+AND amount > 3000;",1,1,0,0,0,simple
+106,financial,simple,0,error:no such column: T3.client_id,ok,728,82,stop,"SELECT MAX(T1.amount) 
+FROM trans AS T1 
+JOIN disp AS T2 ON T1.account_id = T2.account_id 
+JOIN card AS T3 ON T2.disp_id = T3.disp_id 
+JOIN client AS T4 ON T3.client_id = T4.client_id 
+WHERE T3.issued = '1996-10-21';",1,1,1,1,1,challenging
+108,financial,simple,0,ok,ok,726,92,stop,"SELECT T1.amount 
+FROM loan AS T1 
+JOIN account AS T2 ON T1.account_id = T2.account_id 
+JOIN trans AS T3 ON T2.account_id = T3.account_id 
+WHERE T1.amount = (SELECT MAX(amount) FROM loan) 
+AND T3.type = 'deposit' 
+AND T3.operation = 'first transaction' 
+ORDER BY T3.date ASC 
+LIMIT 1;",1,1,0,0,1,simple
+109,financial,simple,0,error:ambiguous column name: client_id,ok,737,51,stop,"SELECT COUNT(client_id) 
+FROM client 
+JOIN disp ON client.client_id = disp.client_id 
+JOIN account ON disp.account_id = account.account_id 
+WHERE A2 = 'Jesenik' AND gender = 'F';",1,1,0,0,1,simple
+110,financial,simple,1,ok,ok,728,58,stop,"SELECT T1.disp_id 
+FROM disp AS T1 
+INNER JOIN trans AS T2 
+ON T1.account_id = T2.account_id 
+WHERE T2.date = '1998-09-02' AND T2.amount = 5100;",1,1,0,0,1,simple
+111,financial,simple,0,ok,ok,731,40,stop,"SELECT COUNT(account_id) 
+FROM account 
+WHERE date LIKE '1996%' AND district_id IN (SELECT district_id FROM district WHERE A2 = 'Litomerice');",1,1,1,1,1,challenging
+115,financial,challenging,0,ok,ok,771,102,stop,"SELECT 
+    (COUNT(CASE WHEN T2.gender = 'M' THEN T2.client_id ELSE NULL END) * 100.0 / COUNT(T2.client_id)) AS percentage_of_male_clients
+FROM 
+    district AS T1
+INNER JOIN 
+    client AS T2 ON T1.district_id = T2.district_id
+WHERE 
+    T1.A3 = 'South Bohemia' AND T1.A4 = 'biggest number of inhabitants'",1,1,1,1,1,challenging
+116,financial,challenging,0,ok,ok,774,160,stop,"SELECT 
+    (SUM(CASE WHEN T2.date = '1998-12-27' THEN T2.balance ELSE 0 END) - 
+     SUM(CASE WHEN T2.date = '1993-03-22' THEN T2.balance ELSE 0 END)) * 100 / 
+    SUM(CASE WHEN T2.date = '1993-03-22' THEN T2.balance ELSE 0 END) AS increase_rate
+FROM 
+    loan AS T1
+INNER JOIN 
+    trans AS T2 ON T1.account_id = T2.account_id
+WHERE 
+    T1.date = '1993-07-05' AND T2.date IN ('1993-03-22', '1998-12-27');",1,1,0,0,0,challenging
+120,financial,moderate,0,ok,ok,743,127,stop,"SELECT 
+    T1.account_id,
+    T1.frequency
+FROM 
+    account AS T1
+INNER JOIN 
+    client AS T2 ON T1.district_id = T2.district_id
+INNER JOIN 
+    disp AS T3 ON T1.account_id = T3.account_id
+WHERE 
+    T2.district_id IN (
+        SELECT 
+            district_id
+        FROM 
+            district
+        WHERE 
+            A2 = 'East Bohemia'
+    )
+AND 
+    T1.date BETWEEN '1995-01-01' AND '2000-12-31';",1,1,0,0,0,moderate
+125,financial,challenging,0,ok,ok,811,97,stop,"SELECT 
+    D.A3, 
+    ((D.A13 - D.A12) / D.A12) * 100 AS unemployment_increment_rate
+FROM 
+    loan L
+JOIN 
+    account A ON L.account_id = A.account_id
+JOIN 
+    client C ON A.district_id = C.district_id
+JOIN 
+    district D ON C.district_id = D.district_id
+WHERE 
+    L.status = 'D';",1,1,1,1,1,challenging
+129,financial,moderate,0,ok,ok,767,100,stop,"SELECT 
+    T1.A2 AS district_name,
+    SUM(T2.amount) AS total_withdrawal
+FROM 
+    district T1
+JOIN 
+    trans T2 ON T1.district_id = T2.account_id
+WHERE 
+    T2.type = 'VYDAJ' AND T2.date LIKE '1996-01%'
+GROUP BY 
+    T1.A2
+ORDER BY 
+    total_withdrawal DESC
+LIMIT 10;",1,1,0,0,1,moderate
+131,financial,moderate,0,ok,ok,750,96,stop,"SELECT 
+    D.A3, 
+    SUM(L.amount) AS total_active_loan
+FROM 
+    loan L
+JOIN 
+    account A ON L.account_id = A.account_id
+JOIN 
+    district D ON A.district_id = D.district_id
+WHERE 
+    L.status = 'C' OR L.status = 'D'
+GROUP BY 
+    D.A3
+ORDER BY 
+    total_active_loan DESC
+LIMIT 1;",1,1,0,0,0,moderate
+133,financial,simple,0,ok,ok,743,45,stop,"SELECT 
+    A2 AS district_name,
+    A3 AS branch_location,
+    A13 AS unemployment_rate
+FROM 
+    district
+ORDER BY 
+    A13 DESC
+LIMIT 10;",1,1,0,0,1,simple
+138,financial,moderate,0,ok,ok,749,50,stop,"SELECT COUNT(client_id) 
+FROM client 
+WHERE district_id = (
+    SELECT district_id 
+    FROM district 
+    ORDER BY A15 DESC 
+    LIMIT 1 OFFSET 1
+) AND gender = 'M';",1,1,1,1,1,challenging
+140,financial,simple,0,ok,ok,722,33,stop,"SELECT COUNT(account_id) 
+FROM account 
+WHERE district_id = (SELECT district_id FROM district WHERE A2 = 'Pisek');",1,1,1,1,1,challenging
+141,financial,simple,0,ok,ok,720,166,stop,"SELECT 
+  T1.district_id, 
+  T1.A2, 
+  T1.A3, 
+  T1.A4, 
+  T1.A5, 
+  T1.A6, 
+  T1.A7, 
+  T1.A8, 
+  T1.A9, 
+  T1.A10, 
+  T1.A11, 
+  T1.A12, 
+  T1.A13, 
+  T1.A14, 
+  T1.A15, 
+  T1.A16
+FROM 
+  district AS T1
+JOIN 
+  trans AS T2 ON T1.district_id = T2.account_id
+WHERE 
+  T2.date LIKE '1997%' AND T2.amount > 10000;",1,1,1,0,1,simple
+142,financial,simple,0,ok,ok,725,62,stop,"SELECT DISTINCT a.account_id
+FROM account a
+JOIN `order` o ON a.account_id = o.account_id
+JOIN district d ON a.district_id = d.district_id
+WHERE o.k_symbol = 'SIPO' AND d.A3 = 'Pisek';",1,1,0,0,0,simple
+144,financial,moderate,0,error:no such column: T2.type,ok,740,54,stop,"SELECT AVG(T1.amount) 
+FROM loan AS T1 
+INNER JOIN account AS T2 ON T1.account_id = T2.account_id 
+WHERE T1.date LIKE '2021-%' AND T2.type = 'Credit Card';",1,1,1,1,1,challenging
+145,financial,moderate,0,ok,ok,746,90,stop,"SELECT T1.account_id
+FROM account AS T1
+JOIN trans AS T2 ON T1.account_id = T2.account_id
+WHERE T2.date LIKE '1998%' AND T2.type = 'KREDITNA KARTA' AND T2.amount < (
+    SELECT AVG(amount)
+    FROM trans
+    WHERE type = 'KREDITNA KARTA' AND date LIKE '1998%'
+)",1,1,0,0,1,moderate
+146,financial,simple,0,ok,ok,724,87,stop,"SELECT DISTINCT c.client_id
+FROM client c
+JOIN disp d ON c.client_id = d.client_id
+JOIN card ca ON d.disp_id = ca.disp_id
+JOIN account a ON d.account_id = a.account_id
+JOIN loan l ON a.account_id = l.account_id
+WHERE c.gender = 'F' AND ca.type = 'credit card' AND l.status = 'active';",1,1,1,1,1,challenging
+149,financial,challenging,0,ok,ok,769,85,stop,"SELECT 
+    T1.frequency
+FROM 
+    account AS T1
+JOIN 
+    client AS T2 ON T1.district_id = T2.district_id
+JOIN 
+    district AS T3 ON T2.district_id = T3.district_id
+WHERE 
+    T1.frequency != 'OWNER'
+    AND T3.A11 BETWEEN 8000 AND 9000;",1,1,0,0,1,challenging
+150,financial,moderate,0,ok,ok,734,91,stop,"SELECT COUNT(DISTINCT t.account_id) 
+FROM trans t 
+JOIN account a ON t.account_id = a.account_id 
+JOIN client c ON a.district_id = c.district_id 
+JOIN disp d ON c.client_id = d.client_id 
+WHERE t.bank = 'AB' AND a.district_id IN (
+    SELECT district_id 
+    FROM district 
+    WHERE A3 = 'North Bohemia'
+);",1,1,0,0,0,moderate
+151,financial,moderate,0,ok,ok,735,62,stop,"SELECT T1.A2 
+FROM district AS T1 
+JOIN account AS T2 ON T1.district_id = T2.district_id 
+JOIN trans AS T3 ON T2.account_id = T3.account_id 
+WHERE T3.type = 'VYDAJ';",1,1,1,1,1,challenging
+154,financial,simple,0,ok,ok,731,147,stop,"SELECT COUNT(client_id) 
+FROM client 
+WHERE district_id = 
+    (SELECT district_id 
+     FROM district 
+     WHERE A2 = 'Hl.m. Praha' AND A3 = 'Praha' AND A4 = 'Praha' AND A5 = 'Praha' AND A6 = 'Praha' AND A7 = 'Praha' AND A8 = 1 AND A9 = 1 AND A10 = 1 AND A11 = 1 AND A12 = 1 AND A13 = 1 AND A14 = 1 AND A15 = 1 AND A16 = 1)
+AND gender = 'M';",1,1,1,1,1,challenging
+156,financial,simple,0,ok,ok,717,87,stop,"SELECT T1.client_id, T1.gender, T1.birth_date
+FROM client AS T1
+JOIN disp AS T2 ON T1.client_id = T2.client_id
+JOIN account AS T3 ON T2.account_id = T3.account_id
+JOIN loan AS T4 ON T3.account_id = T4.account_id
+WHERE T4.amount = ( SELECT MAX(amount) FROM loan )",1,1,1,1,1,challenging
+164,financial,simple,0,ok,ok,715,73,stop,"SELECT c.client_id, c.gender, c.birth_date, c.district_id
+FROM client c
+JOIN disp d ON c.client_id = d.client_id
+JOIN account a ON d.account_id = a.account_id
+JOIN `order` o ON a.account_id = o.account_id
+WHERE o.order_id = 32423;",1,1,1,1,1,challenging
+165,financial,simple,0,ok,ok,717,33,stop,"SELECT t.*
+FROM trans t
+JOIN account a ON t.account_id = a.account_id
+WHERE a.district_id = 5;",1,1,0,0,0,simple
+166,financial,simple,0,ok,ok,716,39,stop,"SELECT COUNT(account_id) 
+FROM account 
+WHERE district_id IN (
+    SELECT district_id 
+    FROM district 
+    WHERE A2 = 'Jesenik'
+);",1,1,1,1,1,challenging
+169,financial,challenging,0,ok,ok,767,150,stop,"SELECT 
+    (SUM(CASE WHEN T2.date = '1997-01-01' THEN T1.amount ELSE 0 END) - 
+     SUM(CASE WHEN T2.date = '1996-01-01' THEN T1.amount ELSE 0 END)) * 100 / 
+    SUM(CASE WHEN T2.date = '1996-01-01' THEN T1.amount ELSE 0 END) AS growth_rate
+FROM 
+    loan T1
+JOIN 
+    account T2 ON T1.account_id = T2.account_id
+JOIN 
+    client T3 ON T2.district_id = T3.district_id
+WHERE 
+    T3.gender = 'M';",1,1,0,0,1,challenging
+170,financial,simple,0,ok,ok,728,34,stop,"SELECT COUNT(*) 
+FROM trans 
+WHERE type = 'VYBER KARTOU' AND date > '1995-01-01';",1,1,0,0,0,simple
+171,financial,moderate,0,ok,ok,786,44,stop,"SELECT 
+    (SELECT A16 FROM district WHERE A3 = 'North Bohemia') - 
+    (SELECT A16 FROM district WHERE A3 = 'East Bohemia') AS difference",1,1,0,0,1,moderate
+173,financial,challenging,0,ok,ok,738,59,stop,"SELECT 
+    SUM(CASE WHEN k_symbol = '3539' THEN 1 ELSE 0 END) AS total_requests,
+    SUM(amount) AS total_debit
+FROM 
+    trans
+WHERE 
+    account_id = 3 AND type = 'statement';",1,1,0,0,0,challenging
+180,financial,moderate,0,ok,ok,736,102,stop,"SELECT 
+    c.client_id,
+    c.gender,
+    c.birth_date,
+    d.A2 AS district
+FROM 
+    client c
+JOIN 
+    account a ON c.district_id = a.district_id
+JOIN 
+    district d ON a.district_id = d.district_id
+WHERE 
+    c.birth_date BETWEEN '1983-01-01' AND '1987-12-31'
+    AND d.A2 LIKE '%East Bohemia%';",1,1,1,0,1,moderate
+183,financial,simple,0,ok,ok,717,44,stop,"SELECT COUNT(account_id) 
+FROM account 
+WHERE district_id IN (SELECT district_id FROM district WHERE A2 = 'Beroun') 
+AND date > '1996-01-01';",1,1,1,1,1,challenging
+185,financial,moderate,1,ok,ok,762,99,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.client_id) AS proportion_female
+FROM 
+    account AS T1
+INNER JOIN 
+    client AS T2 ON T1.district_id = T2.district_id
+WHERE 
+    T1.district_id IN (SELECT district_id FROM district WHERE A3 LIKE '%Prague%')",1,1,0,1,1,moderate
+191,financial,simple,0,ok,ok,738,50,stop,"SELECT COUNT(DISTINCT account_id) 
+FROM loan 
+WHERE duration = 24 AND account_id IN (
+    SELECT account_id 
+    FROM account 
+    WHERE frequency = 'POPLATEK TYDNE'
+);",1,1,1,1,1,challenging
+192,financial,moderate,0,ok,ok,766,47,stop,"SELECT AVG(amount) 
+FROM loan 
+WHERE status = 'C' AND date IN (
+    SELECT date 
+    FROM trans 
+    WHERE type = 'POPLATEK PO OBRATU'
+);",1,1,0,0,0,moderate
+193,financial,moderate,0,error:no such column: d.district_id,ok,739,83,stop,"SELECT 
+    c.client_id, 
+    d.district_id
+FROM 
+    client c
+JOIN 
+    disp d ON c.client_id = d.client_id
+JOIN 
+    account a ON d.account_id = a.account_id
+WHERE 
+    a.frequency = 'permanent' OR a.account_id IN (
+        SELECT 
+            account_id
+        FROM 
+            loan
+    );",1,1,0,0,0,moderate
+194,financial,moderate,0,error:no such function: TIMESTAMP,ok,746,84,stop,"SELECT 
+  c.client_id, 
+  TIMESTAMP('2022-01-01', 'epoch') - c.birth_date AS age
+FROM 
+  client c
+JOIN 
+  disp d ON c.client_id = d.client_id
+JOIN 
+  card ca ON d.account_id = ca.disp_id
+WHERE 
+  ca.type = 'gold' AND d.type = 'OWNER';",1,1,0,0,0,moderate
+196,toxicology,simple,0,ok,ok,347,59,stop,"SELECT COUNT(DISTINCT c.atom_id2) 
+FROM connected c 
+JOIN atom a ON c.atom_id2 = a.atom_id 
+JOIN molecule m ON a.molecule_id = m.molecule_id 
+WHERE m.label = '-' AND a.element = 'cl';",1,1,1,1,1,challenging
+197,toxicology,moderate,0,error:no such column: T2.element,ok,349,74,stop,"SELECT AVG(CASE WHEN T2.element = 'o' THEN 1 ELSE 0 END) 
+FROM bond AS T1 
+JOIN connected AS T2 ON T1.bond_id = T2.bond_id 
+JOIN atom AS T3 ON T2.atom_id = T3.atom_id 
+WHERE T1.bond_type = '-';",1,1,0,0,0,moderate
+198,toxicology,challenging,0,ok,ok,358,65,stop,"SELECT 
+  AVG(CASE WHEN T1.label = '+' THEN (SELECT COUNT(*) FROM bond WHERE bond_type = '-' AND molecule_id = T1.molecule_id) ELSE 0 END) AS average_single_bonded_carcinogenic_molecules
+FROM 
+  molecule AS T1",1,1,0,0,0,challenging
+201,toxicology,moderate,0,ok,ok,357,92,stop,"SELECT CAST(SUM(CASE WHEN T1.element = 'c' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.atom_id) AS percentage
+FROM atom AS T1
+JOIN connected AS T2 ON T1.atom_id = T2.atom_id
+JOIN bond AS T3 ON T2.bond_id = T3.bond_id
+WHERE T3.bond_type = '=';",1,1,0,0,0,moderate
+203,toxicology,simple,0,ok,ok,334,18,stop,"SELECT COUNT(*) 
+FROM atom 
+WHERE element != 'Br';",1,1,1,1,1,challenging
+206,toxicology,challenging,1,ok,ok,346,82,stop,"SELECT DISTINCT T1.element 
+FROM atom AS T1 
+INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+WHERE T2.bond_id = 'TR004_8_9' AND T3.bond_id = 'TR004_8_9';",1,1,0,0,0,challenging
+207,toxicology,challenging,0,ok,ok,330,103,stop,"SELECT DISTINCT T1.element 
+FROM atom AS T1 
+JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+JOIN bond AS T4 ON T2.bond_id = T4.bond_id 
+JOIN bond AS T5 ON T3.bond_id = T5.bond_id 
+WHERE T4.bond_type = '=' AND T5.bond_type = '=';",1,1,1,1,1,challenging
+208,toxicology,moderate,0,error:no such column: T2.label,ok,345,100,stop,"SELECT 
+  T2.label, 
+  COUNT(T1.atom_id) AS num_atoms
+FROM 
+  connected AS T1
+  INNER JOIN atom AS T2 ON T1.atom_id = T2.atom_id
+  INNER JOIN molecule AS T3 ON T2.molecule_id = T3.molecule_id
+WHERE 
+  T2.element = 'h'
+GROUP BY 
+  T2.label
+ORDER BY 
+  num_atoms DESC
+LIMIT 1;",1,1,1,1,1,challenging
+212,toxicology,challenging,0,error:ambiguous column name: molecule_id,ok,346,73,stop,"SELECT element
+FROM (
+  SELECT element, molecule_id, COUNT(element) AS count
+  FROM atom
+  JOIN molecule ON atom.molecule_id = molecule.molecule_id
+  WHERE label = '-'
+  GROUP BY element, molecule_id
+) AS subquery
+GROUP BY element
+ORDER BY count ASC
+LIMIT 1;",1,1,0,0,0,challenging
+215,toxicology,challenging,0,ok,ok,368,110,stop,"SELECT COUNT(DISTINCT a1.atom_id) 
+FROM connected c 
+JOIN atom a1 ON c.atom_id = a1.atom_id 
+JOIN atom a2 ON c.atom_id2 = a2.atom_id 
+JOIN bond b ON c.bond_id = b.bond_id 
+JOIN atom a3 ON b.molecule_id = a3.molecule_id 
+WHERE a3.element = 'i' AND a1.element = 's' AND a2.element = 's' AND b.bond_type = '-';",1,1,0,0,0,challenging
+218,toxicology,challenging,0,ok,ok,376,90,stop,"SELECT 
+  CAST(SUM(CASE WHEN T2.element != 'f' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.molecule_id) AS percentage
+FROM 
+  molecule AS T1
+  LEFT JOIN atom AS T2 ON T1.molecule_id = T2.molecule_id
+WHERE 
+  T1.label = '+' AND T2.element != 'f';",1,1,1,1,1,challenging
+219,toxicology,challenging,0,error:no such column: T2.bond_type,ok,370,109,stop,"SELECT 
+  CAST(SUM(CASE WHEN T2.bond_type = '#' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.bond_id) AS percent
+FROM 
+  bond T1
+  INNER JOIN connected T2 ON T1.bond_id = T2.bond_id
+  INNER JOIN molecule T3 ON T1.molecule_id = T3.molecule_id
+WHERE 
+  T3.label = '+' AND T2.bond_id IS NOT NULL;",1,1,0,0,0,challenging
+220,toxicology,challenging,1,ok,ok,336,28,stop,"SELECT element
+FROM atom
+WHERE molecule_id = 'TR000'
+ORDER BY element ASC
+LIMIT 3;",1,1,1,1,1,challenging
+226,toxicology,moderate,0,ok,ok,379,50,stop,"SELECT CAST(SUM(CASE WHEN bond_type = '=' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(bond_id) AS percent
+FROM bond
+WHERE molecule_id = 'TR008';",1,1,0,0,0,moderate
+228,toxicology,moderate,0,ok,ok,376,50,stop,"SELECT CAST(SUM(CASE WHEN element = 'h' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(atom_id) AS percent
+FROM atom
+WHERE molecule_id = 'TR206';",1,1,0,0,0,moderate
+229,toxicology,simple,0,ok,ok,343,77,stop,"SELECT T2.bond_type
+FROM connected AS T1
+JOIN bond AS T2 ON T1.bond_id = T2.bond_id
+WHERE T1.atom_id IN (SELECT atom_id FROM atom WHERE molecule_id = 'TR000')
+OR T1.atom_id2 IN (SELECT atom_id FROM atom WHERE molecule_id = 'TR000');",1,1,1,1,1,challenging
+230,toxicology,challenging,1,ok,ok,333,77,stop,"SELECT 
+  a.element, 
+  m.label
+FROM 
+  atom a
+  JOIN connected c ON a.atom_id = c.atom_id
+  JOIN bond b ON c.bond_id = b.bond_id
+  JOIN molecule m ON b.molecule_id = m.molecule_id
+WHERE 
+  m.molecule_id = 'TR060';",1,1,1,0,0,challenging
+231,toxicology,challenging,0,ok,ok,358,139,stop,"SELECT 
+  b.bond_type,
+  CASE 
+    WHEN b.bond_type = 'covalent' THEN 'non-carcinogenic'
+    ELSE 'carcinogenic'
+  END AS carcinogenic_status
+FROM 
+  bond b
+JOIN 
+  connected c ON b.bond_id = c.bond_id
+JOIN 
+  atom a ON c.atom_id = a.atom_id
+JOIN 
+  molecule m ON a.molecule_id = m.molecule_id
+WHERE 
+  m.molecule_id = 'TR010'
+GROUP BY 
+  b.bond_type
+ORDER BY 
+  COUNT(b.bond_type) DESC
+LIMIT 1;",1,1,0,1,1,challenging
+237,toxicology,moderate,0,ok,ok,352,75,stop,"SELECT 
+  molecule.label, 
+  CASE 
+    WHEN molecule.label = '+' THEN 'Carcinogenic'
+    ELSE 'Not Carcinogenic'
+  END AS carcinogenic_status
+FROM 
+  atom 
+  JOIN molecule ON atom.molecule_id = molecule.molecule_id
+WHERE 
+  atom.atom_id = 'TR001_10';",1,1,0,0,0,moderate
+240,toxicology,challenging,0,error:no such column: T1.molecule_id,ok,333,82,stop,"SELECT DISTINCT T2.element 
+FROM connected AS T1 
+INNER JOIN atom AS T2 ON T1.atom_id = T2.atom_id 
+INNER JOIN atom AS T3 ON T1.atom_id2 = T3.atom_id 
+INNER JOIN molecule AS T4 ON T1.molecule_id = T4.molecule_id 
+WHERE T4.molecule_id = 'TR004';",1,1,0,0,0,challenging
+243,toxicology,moderate,0,ok,ok,351,100,stop,"SELECT 
+  b.bond_id, 
+  b.molecule_id, 
+  b.bond_type
+FROM 
+  bond b
+JOIN 
+  connected c ON b.bond_id = c.bond_id
+JOIN 
+  atom a1 ON c.atom_id = a1.atom_id
+JOIN 
+  atom a2 ON c.atom_id2 = a2.atom_id
+WHERE 
+  a1.element = 'p' AND a2.element = 'n';",1,1,0,0,0,moderate
+245,toxicology,moderate,0,error:ambiguous column name: atom_id,ok,360,91,stop,"SELECT CAST(COUNT(DISTINCT bond_id) AS REAL) / COUNT(atom_id) AS avg_bonds
+FROM connected
+JOIN atom ON connected.atom_id = atom.atom_id
+JOIN connected AS connected2 ON connected.atom_id2 = connected2.atom_id
+JOIN atom AS atom2 ON connected2.atom_id = atom2.atom_id
+WHERE atom.element = 'i' AND connected2.atom_id = connected.atom_id;",1,1,0,1,1,moderate
+246,toxicology,moderate,0,error:no such column: bond_type,ok,379,46,stop,"SELECT 
+  bond_type, 
+  bond_id
+FROM 
+  connected
+WHERE 
+  atom_id = 'SUBSTR(atom_id, 7, 2) + 0 = 45';",1,1,0,0,0,moderate
+247,toxicology,challenging,0,ok,ok,340,43,stop,"SELECT DISTINCT T1.element 
+FROM atom AS T1 
+LEFT JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+WHERE T2.atom_id2 IS NULL;",1,1,0,0,0,challenging
+248,toxicology,simple,0,ok,ok,342,73,stop,"SELECT T1.atom_id 
+FROM connected AS T1 
+JOIN bond AS T2 ON T1.bond_id = T2.bond_id 
+JOIN molecule AS T3 ON T2.molecule_id = T3.molecule_id 
+WHERE T3.molecule_id = 'TR041' AND T2.bond_type = '#';",1,1,0,0,1,simple
+249,toxicology,challenging,1,ok,ok,337,85,stop,"SELECT T1.element 
+FROM atom AS T1 
+INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+INNER JOIN bond AS T4 ON T2.bond_id = T4.bond_id 
+WHERE T4.bond_id = 'TR144_8_19';",1,1,0,0,1,challenging
+250,toxicology,moderate,0,ok,ok,345,87,stop,"SELECT m.label, COUNT(DISTINCT c.atom_id) AS num_double_bonds
+FROM connected c
+JOIN bond b ON c.bond_id = b.bond_id
+JOIN molecule m ON b.molecule_id = m.molecule_id
+WHERE b.bond_type = ' = ' AND m.label = '+'
+GROUP BY m.label
+ORDER BY num_double_bonds DESC
+LIMIT 1;",1,1,0,0,1,moderate
+253,toxicology,challenging,1,ok,ok,329,60,stop,"SELECT DISTINCT T1.element 
+FROM atom AS T1 
+JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+JOIN bond AS T3 ON T2.bond_id = T3.bond_id 
+WHERE T3.bond_type = '#';",1,1,0,0,1,challenging
+254,toxicology,moderate,0,ok,ok,344,119,stop,"SELECT CAST(SUM(CASE WHEN T2.element = T3.element THEN 1 ELSE 0 END) AS REAL) * 100 / 
+       (SELECT COUNT(*) FROM connected) AS percentage
+FROM connected T1
+JOIN atom T2 ON T1.atom_id = T2.atom_id
+JOIN atom T3 ON T1.atom_id2 = T3.atom_id
+GROUP BY T2.element, T3.element
+ORDER BY SUM(CASE WHEN T2.element = T3.element THEN 1 ELSE 0 END) DESC
+LIMIT 1;",1,1,0,0,0,moderate
+258,toxicology,moderate,0,ok,ok,359,64,stop,"SELECT 
+  c.atom_id, 
+  b.bond_type
+FROM 
+  connected c
+JOIN 
+  bond b ON c.bond_id = b.bond_id
+JOIN 
+  atom a ON c.atom_id = a.atom_id
+WHERE 
+  a.element = 'sn';",1,1,0,0,0,moderate
+263,toxicology,challenging,0,error:no such function: DIVIDE,ok,367,95,stop,"SELECT 
+  DIVIDE(SUM(CASE WHEN T2.element = 'cl' THEN 1 ELSE 0 END), COUNT(T1.atom_id)) AS percent
+FROM 
+  connected AS T1
+  INNER JOIN atom AS T2 ON T1.atom_id = T2.atom_id
+  INNER JOIN bond AS T3 ON T1.bond_id = T3.bond_id
+WHERE 
+  T3.bond_type = '-';",1,1,0,0,0,challenging
+264,toxicology,simple,0,ok,ok,358,27,stop,"SELECT label 
+FROM molecule 
+WHERE molecule_id IN ('TR000', 'TR001', 'TR002');",1,1,0,0,0,simple
+267,toxicology,moderate,0,ok,ok,355,99,stop,"SELECT 
+  b.bond_type, 
+  c.atom_id, 
+  c.atom_id2
+FROM 
+  bond b
+  JOIN connected c ON b.bond_id = c.bond_id
+  JOIN atom a ON c.atom_id = a.atom_id
+WHERE 
+  a.molecule_id IN (SELECT molecule_id FROM molecule WHERE molecule_id BETWEEN 'TR000' AND 'TR050')
+  AND b.bond_type IN ('=', '-', '#');",1,1,0,0,0,moderate
+268,toxicology,challenging,1,ok,ok,336,85,stop,"SELECT T1.element 
+FROM atom AS T1 
+INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+INNER JOIN bond AS T4 ON T2.bond_id = T4.bond_id 
+WHERE T4.bond_id = 'TR001_10_11';",1,1,0,0,0,challenging
+276,toxicology,simple,1,ok,ok,352,59,stop,"SELECT 
+  c.atom_id AS first_atom_id, 
+  c.atom_id2 AS second_atom_id
+FROM 
+  connected c
+JOIN 
+  bond b ON c.bond_id = b.bond_id
+WHERE 
+  b.bond_type = '#';",1,1,0,0,0,simple
+277,toxicology,challenging,1,ok,ok,339,85,stop,"SELECT T1.element 
+FROM atom AS T1 
+INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+INNER JOIN bond AS T4 ON T2.bond_id = T4.bond_id 
+WHERE T4.bond_id = 'TR000_1_2';",1,1,0,0,1,challenging
+281,toxicology,challenging,0,timeout,ok,363,180,stop,"SELECT 
+  element, 
+  COUNT(*) as count
+FROM 
+  atom
+WHERE 
+  molecule_id IN (
+    SELECT 
+      molecule_id 
+    FROM 
+      molecule 
+    WHERE 
+      label = '+' 
+    AND 
+      atom_id IN (
+        SELECT 
+          atom_id 
+        FROM 
+          atom 
+        WHERE 
+          molecule_id = molecule.molecule_id 
+        AND 
+          element = (SELECT 
+            substr(atom_id, 7, 1) 
+          FROM 
+            atom 
+          WHERE 
+            molecule_id = molecule.molecule_id 
+          AND 
+            atom_id = (SELECT 
+              atom_id 
+            FROM 
+              atom 
+            WHERE 
+              molecule_id = molecule.molecule_id 
+            ORDER BY 
+              atom_id 
+            LIMIT 1, 1))
+      )
+  )
+GROUP BY 
+  element",1,1,0,0,1,challenging
+282,toxicology,challenging,0,error:no such function: DIVIDE,ok,384,53,stop,"SELECT 
+  DIVIDE(SUM(CASE WHEN element = 'h' THEN 1 ELSE 0 END), COUNT(element)) AS hydrogen_ratio,
+  label
+FROM 
+  atom
+WHERE 
+  molecule_id = 'TR006';",1,1,0,0,1,challenging
+283,toxicology,moderate,0,error:no such column: T1.label,ok,352,115,stop,"SELECT 
+  CASE 
+    WHEN T1.label = '+' THEN 'carcinogenic'
+    ELSE 'non-carcinogenic'
+  END AS carcinogenic_status
+FROM 
+  atom AS T1
+  INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id
+  INNER JOIN bond AS T3 ON T2.bond_id = T3.bond_id
+  INNER JOIN molecule AS T4 ON T3.molecule_id = T4.molecule_id
+WHERE 
+  T1.element = 'ca';",1,1,0,0,0,moderate
+285,toxicology,challenging,0,ok,ok,520,106,stop,"SELECT 
+  T1.element AS element1, 
+  T2.element AS element2
+FROM 
+  atom AS T1
+  INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id
+  INNER JOIN atom AS T2 ON T2.atom_id = T3.atom_id2
+  INNER JOIN bond AS T4 ON T4.bond_id = T3.bond_id
+WHERE 
+  T4.bond_id = 'TR001_10_11';",1,1,0,1,0,challenging
+287,toxicology,moderate,0,ok,ok,376,106,stop,"SELECT 
+  CAST(SUM(CASE WHEN T2.bond_type = ' = ' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.bond_id) AS percent
+FROM 
+  connected T1
+  INNER JOIN bond T2 ON T1.bond_id = T2.bond_id
+  INNER JOIN molecule T3 ON T2.molecule_id = T3.molecule_id
+WHERE 
+  T3.molecule_id = 'TR047';",1,1,0,0,0,moderate
+288,toxicology,simple,0,error:no such column: T1.label,ok,335,79,stop,"SELECT 
+  CASE 
+    WHEN T1.label = '+' THEN 'carcinogenic'
+    ELSE 'not carcinogenic'
+  END AS carcinogenic_status
+FROM 
+  atom AS T1
+  INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id
+WHERE 
+  T1.atom_id = 'TR001_1';",1,1,0,0,0,simple
+290,toxicology,challenging,0,ok,ok,457,47,stop,"SELECT element 
+FROM atom 
+WHERE molecule_id = 'TR151' 
+AND element IN ('br', 'f', 'i', 'sn', 'pb', 'te', 'ca', 'na');",1,1,0,0,0,challenging
+291,toxicology,simple,1,ok,ok,333,22,stop,"SELECT COUNT(DISTINCT molecule_id) 
+FROM molecule 
+WHERE label = '+';",1,1,0,0,0,simple
+292,toxicology,simple,0,ok,ok,376,70,stop,"SELECT a.atom_id
+FROM atom a
+JOIN connected c ON a.atom_id = c.atom_id
+JOIN molecule m ON c.atom_id2 = m.molecule_id
+WHERE a.element = 'c' AND m.molecule_id LIKE 'TR0__%' AND m.molecule_id LIKE 'TR5__%';",1,1,0,0,0,simple
+295,toxicology,simple,1,ok,ok,345,45,stop,"SELECT COUNT(DISTINCT a.atom_id)
+FROM atom a
+JOIN molecule m ON a.molecule_id = m.molecule_id
+WHERE a.element = 'h' AND m.label = '+';",1,1,0,0,0,simple
+302,toxicology,challenging,1,ok,ok,461,82,stop,"SELECT T1.element 
+FROM atom AS T1 
+JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+JOIN bond AS T4 ON T2.bond_id = T4.bond_id 
+WHERE T4.bond_id = 'TR001_2_4';",1,1,0,0,0,challenging
+303,toxicology,moderate,0,error:no such column: T1.label,ok,356,138,stop,"SELECT 
+  COUNT(CASE WHEN T2.bond_type = ' = ' THEN 1 END) AS double_bonds,
+  CASE 
+    WHEN T1.label = '+' THEN 'carcinogenic'
+    ELSE 'non-carcinogenic'
+  END AS carcinogenic_status
+FROM 
+  connected T1
+  INNER JOIN bond T2 ON T1.bond_id = T2.bond_id
+  INNER JOIN atom T3 ON T1.atom_id = T3.atom_id
+  INNER JOIN molecule T4 ON T3.molecule_id = T4.molecule_id
+WHERE 
+  T4.molecule_id = 'TR006';",1,1,0,0,0,moderate
+304,toxicology,challenging,0,ok,ok,463,78,stop,"SELECT m.label, a.element
+FROM molecule m
+JOIN atom a ON m.molecule_id = a.molecule_id
+WHERE m.label = '+' AND a.element IN ('c', 'h', 'o', 'n', 'p', 'na', 'br', 'f', 'i', 'sn', 'pb', 'te', 'ca');",1,1,0,0,0,challenging
+306,toxicology,challenging,0,ok,ok,467,90,stop,"SELECT DISTINCT m.label, 
+       GROUP_CONCAT(DISTINCT a.element) AS elements
+FROM connected c
+JOIN bond b ON c.bond_id = b.bond_id
+JOIN atom a ON c.atom_id = a.atom_id OR c.atom_id2 = a.atom_id
+JOIN molecule m ON b.molecule_id = m.molecule_id
+WHERE b.bond_type = '#'
+GROUP BY m.label;",1,1,0,0,0,challenging
+307,toxicology,challenging,1,ok,ok,460,85,stop,"SELECT T1.element 
+FROM atom AS T1 
+INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id2 
+INNER JOIN bond AS T4 ON T2.bond_id = T4.bond_id 
+WHERE T4.bond_id = 'TR000_2_3';",1,1,0,0,0,challenging
+308,toxicology,simple,1,ok,ok,331,76,stop,"SELECT COUNT(DISTINCT c.bond_id) 
+FROM connected c 
+JOIN atom a ON c.atom_id = a.atom_id 
+JOIN atom a2 ON c.atom_id2 = a2.atom_id 
+JOIN bond b ON c.bond_id = b.bond_id 
+WHERE a.element = 'cl' OR a2.element = 'cl';",1,1,0,0,0,simple
+312,toxicology,simple,1,ok,ok,335,57,stop,"SELECT T2.label 
+FROM bond AS T1 
+INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id 
+WHERE T1.bond_id = 'TR001_2_4' AND T2.label = '+';",1,1,0,0,0,simple
+314,toxicology,simple,1,ok,ok,330,20,stop,"SELECT COUNT(bond_id) 
+FROM bond 
+WHERE bond_type = '-';",1,1,0,0,0,simple
+317,toxicology,moderate,0,error:no such function: DIVIDE,ok,357,53,stop,"SELECT 
+  DIVIDE(SUM(CASE WHEN label = '+' AND element = 'cl' THEN 1 ELSE 0 END), COUNT(molecule_id)) AS percentage
+FROM 
+  atom
+WHERE 
+  element = 'cl';",1,1,0,0,1,moderate
+319,toxicology,challenging,0,error:no such column: T1.element,ok,460,69,stop,"SELECT COUNT(DISTINCT T1.element) 
+FROM connected AS T1 
+JOIN atom AS T2 ON T1.atom_id = T2.atom_id 
+JOIN atom AS T3 ON T1.atom_id2 = T3.atom_id 
+WHERE T1.bond_id = 'TR001_3_4';",1,1,0,0,0,challenging
+322,toxicology,challenging,1,ok,ok,472,21,stop,"SELECT element 
+FROM atom 
+WHERE atom_id = 'TR000_1';",1,1,0,0,0,challenging
+327,toxicology,moderate,0,ok,ok,355,50,stop,"SELECT m.label
+FROM molecule m
+JOIN atom a ON m.molecule_id = a.molecule_id
+GROUP BY m.molecule_id
+HAVING COUNT(m.molecule_id) > 5 AND m.label = '-';",1,1,0,1,0,moderate
+328,toxicology,challenging,0,ok,ok,468,86,stop,"SELECT T1.element 
+FROM atom AS T1 
+JOIN connected AS T2 ON T1.atom_id = T2.atom_id 
+JOIN bond AS T3 ON T2.bond_id = T3.bond_id 
+JOIN molecule AS T4 ON T3.molecule_id = T4.molecule_id 
+WHERE T4.label = 'TR024' AND T3.bond_type = '=';",1,1,0,1,1,challenging
+329,toxicology,moderate,0,"error:near ""WHERE"": syntax error",ok,355,54,stop,"SELECT m.label
+FROM molecule m
+JOIN atom a ON m.molecule_id = a.molecule_id
+GROUP BY m.molecule_id
+ORDER BY COUNT(a.molecule_id) DESC
+LIMIT 1
+WHERE m.label = '+';",1,1,0,0,1,moderate
+330,toxicology,challenging,0,error:no such column: T2.label,ok,384,106,stop,"SELECT 
+  CAST(SUM(CASE WHEN T2.label = '+' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.molecule_id) AS percentage
+FROM 
+  connected T1
+  INNER JOIN atom T2 ON T1.atom_id = T2.atom_id
+  INNER JOIN bond T3 ON T1.bond_id = T3.bond_id
+WHERE 
+  T2.element = 'h' AND T3.bond_type = '#';",1,1,0,0,0,challenging
+333,toxicology,simple,1,ok,ok,332,28,stop,"SELECT COUNT(atom_id) 
+FROM atom 
+WHERE molecule_id = 'TR008' AND element = 'c';",1,1,0,0,0,simple
+334,toxicology,challenging,0,ok,ok,478,73,stop,"SELECT T2.element
+FROM connected AS T1
+INNER JOIN atom AS T2
+ON T1.atom_id = T2.atom_id
+INNER JOIN molecule AS T3
+ON T2.molecule_id = T3.molecule_id
+WHERE T3.label = '-' AND T1.atom_id2 = 'TR004_7';",1,1,0,1,0,challenging
+335,toxicology,simple,0,error:no such column: t1.molecule_id,ok,341,100,stop,"SELECT COUNT(DISTINCT t1.molecule_id) 
+FROM connected AS t1 
+JOIN bond AS t2 ON t1.bond_id = t2.bond_id 
+JOIN atom AS t3 ON t1.atom_id = t3.atom_id 
+JOIN atom AS t4 ON t1.atom_id2 = t4.atom_id 
+WHERE t2.bond_type = ' = ' AND t3.element = 'o' AND t4.element = 'o';",1,1,0,0,0,simple
+337,toxicology,challenging,0,ok,ok,335,64,stop,"SELECT 
+  a.element, 
+  b.bond_type
+FROM 
+  atom a
+  JOIN connected c ON a.atom_id = c.atom_id
+  JOIN bond b ON c.bond_id = b.bond_id
+WHERE 
+  a.molecule_id = 'TR002';",1,1,0,0,0,challenging
+341,card_games,simple,0,ok,ok,1057,39,stop,"SELECT c.*
+FROM cards c
+WHERE c.borderColor IS NOT NULL
+AND c.cardKingdomFoilId IS NULL
+AND c.cardKingdomId IS NULL;",1,1,0,0,1,simple
+346,card_games,moderate,1,ok,ok,1071,53,stop,"SELECT c.id, c.artist
+FROM cards c
+JOIN legalities l ON c.uuid = l.uuid
+WHERE c.power = '*' OR c.power IS NULL
+AND l.format = 'commander' AND l.status = 'Legal';",1,1,0,0,0,moderate
+348,card_games,simple,0,ok,ok,1060,45,stop,"SELECT r.text, r.date
+FROM rulings r
+JOIN cards c ON r.uuid = c.uuid
+WHERE c.name = 'Sublime Epiphany' AND c.number = '74s';",1,1,0,0,0,simple
+352,card_games,moderate,1,ok,ok,1052,69,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.language = 'Chinese Simplified' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage
+FROM 
+    cards T1
+JOIN 
+    foreign_data T2 ON T1.uuid = T2.uuid",1,1,0,0,0,moderate
+356,card_games,simple,1,ok,ok,1026,17,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE power = '*';",1,1,0,0,0,simple
+369,card_games,simple,0,ok,ok,1043,81,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE isTextless = 0 AND isReprint = 1 
+AND (
+  scryfallIllustrationId IN (
+    SELECT uuid 
+    FROM foreign_data 
+    WHERE language = 'German'
+  )
+  OR 
+  variations IN (
+    SELECT uuid 
+    FROM foreign_data 
+    WHERE language = 'German'
+  )
+);",1,1,0,0,0,simple
+371,card_games,challenging,1,ok,ok,1081,78,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.language = 'French' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) 
+FROM 
+    cards T1 
+JOIN 
+    foreign_data T2 ON T1.uuid = T2.uuid 
+WHERE 
+    T1.isStorySpotlight = 1;",1,1,0,0,0,challenging
+380,card_games,simple,1,ok,ok,1029,20,stop,SELECT edhrecRank FROM cards WHERE frameVersion = '2015';,1,1,0,0,0,simple
+389,card_games,simple,0,ok,ok,1041,46,stop,"SELECT 
+    c.name, 
+    r.date
+FROM 
+    cards c
+JOIN 
+    rulings r ON c.uuid = r.uuid
+WHERE 
+    c.originalType = 'Creature - Elf';",1,1,0,0,0,simple
+392,card_games,simple,0,ok,ok,1044,60,stop,"SELECT 
+    c.name, 
+    r.date AS ruling_date
+FROM 
+    cards c
+JOIN 
+    rulings r ON c.uuid = r.uuid
+WHERE 
+    c.rarity = 'uncommon'
+ORDER BY 
+    r.date ASC
+LIMIT 3;",1,1,0,0,0,simple
+394,card_games,simple,1,ok,ok,1053,40,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE borderColor = 'white' AND 
+      (cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL);",1,1,0,0,0,simple
+395,card_games,simple,1,ok,ok,1068,36,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE artist = 'UDON' 
+  AND availability = 'mtgo' 
+  AND hand = '-1';",1,1,0,0,0,simple
+398,card_games,simple,0,ok,ok,1044,37,stop,"SELECT SUM(CAST(REPLACE(manaCost, '(', '') AS REAL)) AS total_mana_cost
+FROM cards
+WHERE artist = 'Rob Alexander';",1,1,0,0,0,simple
+400,card_games,simple,1,ok,ok,1034,40,stop,"SELECT T1.setCode 
+FROM set_translations AS T1 
+JOIN sets AS T2 ON T1.setCode = T2.code 
+WHERE T1.language = 'Spanish';",1,1,0,1,0,simple
+402,card_games,moderate,0,"error:near "";"": syntax error",ok,1091,97,stop,"SELECT 
+    id,
+    (SELECT CAST(SUM(CASE WHEN isStorySpotlight = 1 AND isTextless = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / 
+     (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1) AS percentage
+FROM 
+    cards
+WHERE 
+    isStorySpotlight = 1 AND isTextless = 0
+ORDER BY 
+    id;",1,1,1,1,1,moderate
+407,card_games,moderate,0,ok,ok,1049,69,stop,"SELECT 
+    T1.type 
+FROM 
+    foreign_data AS T1 
+JOIN 
+    cards AS T2 ON T1.uuid = T2.uuid 
+WHERE 
+    T1.language = 'German' AND 
+    T2.subtypes IS NOT NULL AND 
+    T2.supertypes IS NOT NULL;",1,1,0,0,0,moderate
+409,card_games,moderate,0,error:no such column: T2.format,ok,1063,70,stop,"SELECT COUNT(DISTINCT T1.uuid) 
+FROM cards AS T1 
+JOIN rulings AS T2 ON T1.uuid = T2.uuid 
+WHERE T2.text = 'This is a triggered mana ability.' AND T1.side IS NULL AND T2.date IS NOT NULL AND T2.format = 'premodern';",1,1,0,0,0,moderate
+411,card_games,simple,0,ok,ok,1038,27,stop,"SELECT artist 
+FROM cards 
+WHERE text = 'Das perfekte Gegenmittel zu einer dichten Formation';",1,1,0,0,0,simple
+412,card_games,moderate,0,ok,ok,1058,77,stop,"SELECT 
+  fd.name 
+FROM 
+  cards c 
+  JOIN foreign_data fd ON c.uuid = fd.uuid 
+WHERE 
+  c.artist = 'Matthew D. Wilson' 
+  AND c.layout = 'normal' 
+  AND c.borderColor = 'black' 
+  AND fd.language = 'French' 
+  AND c.type = 'Creature';",1,1,0,0,0,moderate
+413,card_games,simple,1,ok,ok,1061,55,stop,"SELECT COUNT(DISTINCT c.uuid)
+FROM cards c
+JOIN rulings r ON c.uuid = r.uuid
+WHERE c.rarity = 'rare' AND r.date = '2007-02-01' AND r.text IS NOT NULL;",1,1,1,1,0,simple
+415,card_games,challenging,0,error:no such column: hasContentWarning,ok,1074,53,stop,"SELECT CAST(SUM(CASE WHEN hasContentWarning = 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) 
+FROM legalities 
+WHERE format = 'commander' AND status = 'legal';",1,1,0,1,0,challenging
+416,card_games,challenging,0,error:no such column: T1.language,ok,1076,81,stop,"SELECT CAST(SUM(CASE WHEN T1.language = 'French' AND (T1.power IS NULL OR T1.power = '*') THEN 1 ELSE 0 END) AS REAL) * 100 / SUM(CASE WHEN (T1.power IS NULL OR T1.power = '*') THEN 1 ELSE 0 END) AS percentage
+FROM cards T1",1,1,0,0,1,challenging
+424,card_games,simple,1,ok,ok,1065,47,stop,"SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS proportion
+FROM cards;",1,1,0,0,1,simple
+426,card_games,simple,0,error:no such column: s.setCode,ok,1058,48,stop,"SELECT 
+    s.name, 
+    s.setCode
+FROM 
+    sets s
+WHERE 
+    mtgoCode IS NULL OR mtgoCode = ''
+ORDER BY 
+    s.name ASC
+LIMIT 3;",1,1,0,0,0,simple
+429,card_games,simple,0,error:no such column: s.setCode,ok,1035,45,stop,"SELECT 
+    st.language, 
+    s.type 
+FROM 
+    sets s 
+JOIN 
+    set_translations st ON s.setCode = st.setCode 
+WHERE 
+    s.id = 206;",1,1,1,1,1,simple
+431,card_games,challenging,0,ok,ok,1080,51,stop,"SELECT id 
+FROM sets 
+WHERE isForeignOnly = 1 
+AND isFoilOnly = 1 
+AND id IN (
+  SELECT setCode 
+  FROM set_translations 
+  WHERE language = 'Japanese'
+);",1,1,0,1,0,challenging
+450,card_games,moderate,1,ok,ok,1068,41,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE artist = 'Aaron Miller' 
+  AND (cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL);",1,1,0,0,0,moderate
+453,card_games,simple,0,ok,ok,1047,23,stop,"SELECT convertedManaCost
+FROM cards
+WHERE name = 'Ancestor`s Chosen';",1,1,0,0,0,simple
+459,card_games,moderate,0,ok,ok,1072,109,stop,"SELECT 
+    CASE 
+        WHEN name = 'Serra Angel' THEN 'Serra Angel'
+        WHEN name = 'Shrine Keeper' THEN 'Shrine Keeper'
+        ELSE 'Unknown Card'
+    END AS card_name,
+    CASE 
+        WHEN name = 'Serra Angel' THEN convertedManaCost
+        WHEN name = 'Shrine Keeper' THEN convertedManaCost
+        ELSE NULL
+    END AS converted_mana_cost
+FROM 
+    cards
+ORDER BY 
+    convertedManaCost DESC;",1,1,0,0,0,moderate
+466,card_games,moderate,0,timeout,ok,1071,70,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE uuid IN (
+    SELECT uuid 
+    FROM set_translations 
+    WHERE translation = 'Hauptset Zehnte Edition' 
+    AND language = 'en' 
+    INTERSECT 
+    SELECT uuid 
+    FROM cards 
+    WHERE artist = 'Adam Rex'
+);",1,1,0,0,0,moderate
+473,card_games,moderate,0,ok,ok,1064,59,stop,"SELECT 
+    c.name, 
+    s.isForeignOnly
+FROM 
+    cards c
+JOIN 
+    sets s ON c.setCode = s.code
+WHERE 
+    c.name = 'Adarkar Valkyrie' AND s.isForeignOnly = 1;",1,1,0,0,0,moderate
+474,card_games,moderate,0,ok,ok,1070,55,stop,"SELECT COUNT(DISTINCT T1.setCode) 
+FROM set_translations AS T1 
+JOIN sets AS T2 ON T1.setCode = T2.code 
+WHERE T1.language = 'Italian' AND T2.baseSetSize < 10;",1,1,0,1,0,moderate
+475,card_games,simple,0,ok,ok,1050,27,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE setCode = 'Coldsnap' AND borderColor = 'black';",1,1,0,0,0,simple
+477,card_games,challenging,0,ok,ok,1078,35,stop,"SELECT artist 
+FROM cards 
+WHERE setCode = 'Coldsnap' AND artist IN ('Jeremy Jarvis', 'Aaron Miller', 'Chippy');",1,1,1,1,1,challenging
+483,card_games,moderate,0,ok,ok,1050,81,stop,"SELECT 
+  r.text AS ruling_text, 
+  f.text AS flavor_text, 
+  c.name AS card_name
+FROM 
+  cards c
+JOIN 
+  rulings r ON c.uuid = r.uuid
+JOIN 
+  foreign_data f ON c.uuid = f.uuid
+WHERE 
+  c.setCode = 'Coldsnap' AND 
+  f.language = 'Italian';",1,1,0,0,0,moderate
+487,card_games,challenging,0,ok,ok,1095,77,stop,"SELECT 
+    (SUM(CASE WHEN cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NOT NULL THEN 1 ELSE 0 END) * 100 / 
+     SUM(CASE WHEN name = 'Coldsnap' THEN 1 ELSE 0 END)) AS percentage
+FROM cards
+WHERE name = 'Coldsnap';",1,1,0,1,0,challenging
+489,card_games,simple,1,ok,ok,1038,21,stop,"SELECT keyruneCode
+FROM sets
+WHERE code = 'PKHC';",1,1,0,1,0,simple
+494,card_games,challenging,0,ok,ok,1091,70,stop,"SELECT 
+  c.id, 
+  c.name, 
+  c.artist, 
+  r.text AS ruling_text, 
+  c.hasContentWarning AS has_content_warning
+FROM 
+  cards c
+JOIN 
+  rulings r ON c.uuid = r.uuid
+WHERE 
+  c.artist = 'Jim Pavelec';",1,1,0,0,0,challenging
+498,card_games,moderate,0,ok,ok,1059,44,stop,"SELECT 
+  st.translation 
+FROM 
+  foreign_data fd 
+JOIN 
+  set_translations st ON fd.uuid = st.translation 
+WHERE 
+  fd.name = 'Tendo Ice Bridge';",1,1,0,0,0,moderate
+499,card_games,moderate,0,ok,ok,1055,42,stop,"SELECT COUNT(*) 
+FROM set_translations 
+WHERE translation IS NOT NULL AND setCode IN (
+  SELECT code 
+  FROM sets 
+  WHERE name = 'Tenth Edition'
+);",1,1,0,1,1,moderate
+500,card_games,moderate,0,ok,ok,1056,63,stop,"SELECT 
+  st.translation 
+FROM 
+  cards c 
+  JOIN legalities l ON c.uuid = l.uuid 
+  JOIN set_translations st ON l.uuid = st.translation 
+WHERE 
+  c.name = 'Fellwar Stone' 
+  AND st.language = 'Japanese';",1,1,0,0,0,moderate
+505,card_games,moderate,1,ok,ok,1059,45,stop,"SELECT translation 
+FROM set_translations 
+WHERE language = 'Chinese Simplified' 
+AND setCode IN (
+  SELECT code 
+  FROM sets 
+  WHERE name = 'Mirrodin'
+);",1,1,0,0,0,moderate
+506,card_games,challenging,0,ok,ok,1092,102,stop,"SELECT 
+    (SUM(CASE WHEN T2.language = 'Japanese' THEN 1 ELSE 0 END) * 100) / 
+    (SUM(CASE WHEN T2.language = 'Japanese' THEN 1 ELSE 0 END)) AS percentage
+FROM 
+    cards AS T1
+JOIN 
+    set_translations AS T2 ON T1.setCode = T2.setCode
+WHERE 
+    T2.language = 'Japanese' AND T2.translation IS NOT NULL;",1,1,0,0,0,challenging
+507,card_games,challenging,0,ok,ok,1098,106,stop,"SELECT 
+    (SUM(CASE WHEN T2.language = 'Portuguese (Brazil)' THEN T1.isOnlineOnly ELSE 0 END) * 100) / 
+    SUM(CASE WHEN T2.language = 'Portuguese (Brazil)' THEN 1 ELSE 0 END) AS percentage
+FROM 
+    cards T1
+JOIN 
+    set_translations T2 ON T1.setCode = T2.setCode
+WHERE 
+    T2.language = 'Portuguese (Brazil)';",1,1,1,1,1,challenging
+512,card_games,simple,0,ok,ok,1068,36,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE power IS NULL OR power = '*' 
+AND hasFoil = 0 
+AND duelDeck = 'a';",1,1,0,0,0,simple
+513,card_games,challenging,0,ok,ok,1098,29,stop,"SELECT id
+FROM sets
+WHERE type = 'Commander'
+ORDER BY totalSetSize DESC
+LIMIT 1;",1,1,0,1,1,challenging
+518,card_games,moderate,0,ok,timeout,1073,71,stop,"SELECT 
+    l.format, 
+    c.name, 
+    c.type
+FROM 
+    cards c
+JOIN 
+    legalities l ON c.uuid = l.uuid
+WHERE 
+    l.status = 'Banned'
+GROUP BY 
+    l.format
+ORDER BY 
+    COUNT(l.status) DESC
+LIMIT 1;",1,1,0,0,0,moderate
+520,card_games,moderate,0,error:no such column: T1.format,ok,1059,69,stop,"SELECT 
+    T1.artist, 
+    T1.format
+FROM 
+    cards AS T1
+JOIN 
+    legalities AS T2 ON T1.uuid = T2.uuid
+WHERE 
+    T1.artist = (SELECT MIN(artist) FROM cards GROUP BY artist)
+ORDER BY 
+    T1.artist;",1,1,0,0,0,moderate
+521,card_games,challenging,1,ok,ok,1113,80,stop,"SELECT 
+  l.status 
+FROM 
+  cards c 
+  JOIN legalities l ON c.uuid = l.uuid 
+WHERE 
+  c.frameVersion = '1997' 
+  AND c.artist = 'D. Alexander Gregory' 
+  AND l.format = 'legacy' 
+  AND (l.status = 'legal' OR c.hasContentWarning = 1);",1,1,1,0,0,challenging
+522,card_games,moderate,0,ok,ok,1074,52,stop,"SELECT 
+    c.name, 
+    l.status, 
+    l.format
+FROM 
+    cards c
+JOIN 
+    legalities l ON c.uuid = l.uuid
+WHERE 
+    c.edhrecRank = 1;",1,1,0,0,0,moderate
+523,card_games,challenging,0,error:no such column: T2.releaseDate,ok,1082,107,stop,"SELECT 
+    AVG(CASE 
+        WHEN T2.releaseDate BETWEEN '2012-01-01' AND '2015-12-31' THEN 1 ELSE 0 END) AS avg_sets_per_year,
+    T2.language AS common_language
+FROM 
+    sets AS T1
+JOIN 
+    set_translations AS T2 ON T1.setCode = T2.setCode
+GROUP BY 
+    T2.language
+ORDER BY 
+    COUNT(T2.language) DESC
+LIMIT 1;",1,1,0,0,0,challenging
+526,card_games,simple,1,ok,ok,1059,27,stop,"SELECT COUNT(*) 
+FROM cards 
+WHERE artist = 'Matthew D. Wilson' AND availability = 'paper';",1,1,0,0,0,simple
+527,card_games,moderate,0,ok,ok,1065,41,stop,"SELECT r.text, r.date
+FROM rulings r
+JOIN cards c ON r.uuid = c.uuid
+WHERE c.artist = 'Kev Walker'
+ORDER BY r.date DESC;",1,1,0,1,0,moderate
+528,card_games,challenging,0,ok,ok,1084,80,stop,"SELECT 
+  c.name, 
+  l.format
+FROM 
+  cards c
+JOIN 
+  legalities l ON c.uuid = l.uuid
+JOIN 
+  sets s ON s.code = 'HOU'  -- Hour of Devastation set code
+WHERE 
+  s.name = 'Hour of Devastation' AND 
+  l.status = 'Legal';",1,1,0,0,0,challenging
+529,card_games,moderate,0,error:no such column: T1.setCode,ok,1061,50,stop,"SELECT T1.name
+FROM sets AS T1
+JOIN set_translations AS T2 ON T1.setCode = T2.setCode
+WHERE T2.language NOT LIKE '%Japanese%' AND T2.language = 'Korean';",1,1,0,0,0,moderate
+530,card_games,moderate,0,ok,ok,1062,80,stop,"SELECT 
+    frameVersion AS frameStyle,
+    name,
+    artist
+FROM 
+    cards
+WHERE 
+    artist = 'Allen Williams'
+UNION
+SELECT 
+    name,
+    NULL AS frameStyle,
+    NULL AS artist
+FROM 
+    cards
+JOIN 
+    legalities ON cards.uuid = legalities.uuid
+WHERE 
+    status = 'Banned';",1,1,0,0,1,moderate
+534,codebase_community,simple,1,ok,ok,969,20,stop,"SELECT DisplayName 
+FROM users 
+ORDER BY Views DESC 
+LIMIT 1;",1,1,0,0,0,simple
+539,codebase_community,simple,0,error:no such column: DisplayName,ok,975,23,stop,"SELECT DisplayName 
+FROM posts 
+WHERE Title = 'Eliciting priors from experts';",1,1,0,0,0,simple
+540,codebase_community,simple,1,ok,ok,980,60,stop,"SELECT Title 
+FROM posts 
+WHERE OwnerUserId = (SELECT Id FROM users WHERE DisplayName = 'csgillespie') 
+AND ViewCount = (SELECT MAX(ViewCount) FROM posts WHERE OwnerUserId = (SELECT Id FROM users WHERE DisplayName = 'csgillespie'));",1,1,0,0,0,simple
+549,codebase_community,simple,1,ok,ok,979,35,stop,"SELECT p.Body 
+FROM posts p 
+JOIN tags t ON p.Id = t.ExcerptPostId 
+WHERE t.TagName = 'bayesian';",1,1,0,0,0,simple
+553,codebase_community,simple,1,ok,ok,990,45,stop,"SELECT COUNT(Id) 
+FROM badges 
+WHERE UserId = (SELECT Id FROM users WHERE DisplayName = 'csgillespie') 
+AND STRFTIME('%Y', Date) = '2011';",1,1,0,1,0,simple
+561,codebase_community,simple,1,ok,ok,963,37,stop,"SELECT p.Title 
+FROM posts p
+JOIN comments c ON p.Id = c.PostId
+WHERE c.Score = ( SELECT MAX(Score) FROM comments )",1,1,1,0,1,simple
+563,codebase_community,moderate,0,ok,ok,1026,79,stop,"SELECT 
+    p.FavoriteCount 
+FROM 
+    posts p 
+INNER JOIN 
+    comments c ON p.Id = c.PostId 
+INNER JOIN 
+    users u ON c.UserId = u.Id 
+WHERE 
+    c.UserId = 3025 
+    AND c.CreationDate = '2014/4/23 20:29:39.0';",1,1,0,0,0,moderate
+570,codebase_community,simple,1,ok,ok,978,37,stop,"SELECT B.Name 
+FROM badges B 
+JOIN users U ON B.UserId = U.Id 
+WHERE U.DisplayName = 'DatEpicCoderGuyWhoPrograms';",1,1,0,0,0,simple
+578,codebase_community,moderate,0,ok,ok,990,45,stop,"SELECT u.Reputation, u.DisplayName
+FROM users u
+JOIN posts p ON u.Id = p.OwnerUserId
+WHERE p.Title = 'Understanding what Dassault iSight is doing?';",1,1,0,1,0,moderate
+584,codebase_community,moderate,0,ok,ok,987,43,stop,"SELECT c.*
+FROM comments c
+JOIN posts p ON c.PostId = p.Id
+WHERE p.Title = 'Why square the difference instead of taking the absolute value in standard deviation?';",1,1,0,0,0,moderate
+586,codebase_community,challenging,0,ok,ok,984,51,stop,"SELECT u.DisplayName 
+FROM votes v 
+JOIN posts p ON v.PostId = p.Id 
+JOIN users u ON v.UserId = u.Id 
+WHERE v.BountyAmount = 50 AND p.Title LIKE '%variance%';",1,1,0,0,0,challenging
+588,codebase_community,simple,1,ok,ok,955,19,stop,"SELECT COUNT(Id) 
+FROM comments 
+WHERE UserId = 13;",1,1,0,0,0,simple
+595,codebase_community,moderate,0,ok,ok,978,89,stop,"SELECT DISTINCT u.Id, u.DisplayName
+FROM users u
+JOIN postHistory ph ON u.Id = ph.UserId
+JOIN posts p ON ph.PostId = p.Id
+WHERE u.Views >= 1000
+AND ph.PostId = (
+    SELECT ph2.PostId
+    FROM postHistory ph2
+    GROUP BY ph2.PostId
+    HAVING COUNT(ph2.PostId) = 1
+);",1,1,1,1,0,moderate
+596,codebase_community,simple,0,ok,ok,968,127,stop,"SELECT 
+    u.DisplayName, 
+    b.Name AS Badge
+FROM 
+    users u
+JOIN 
+    badges b ON u.Id = b.UserId
+JOIN 
+    (
+        SELECT 
+            UserId, 
+            COUNT(Id) AS CommentCount
+        FROM 
+            comments
+        GROUP BY 
+            UserId
+    ) c ON u.Id = c.UserId
+WHERE 
+    c.CommentCount = (SELECT MAX(CommentCount) FROM (
+        SELECT 
+            UserId, 
+            COUNT(Id) AS CommentCount
+        FROM 
+            comments
+        GROUP BY 
+            UserId
+    ) subquery)",1,1,1,0,1,simple
+598,codebase_community,challenging,0,"error:near "")"": syntax error",ok,1042,124,stop,"SELECT 
+    CAST(
+        (SELECT COUNT(Name) 
+         FROM badges 
+         WHERE Name = 'Student' AND YEAR(Date) = 2010) 
+        * 100 / 
+        (SELECT COUNT(Name) 
+         FROM badges 
+         WHERE Name = 'Student') 
+        - 
+        (SELECT COUNT(Name) 
+         FROM badges 
+         WHERE Name = 'Student' AND YEAR(Date) = 2011) 
+        * 100 / 
+        (SELECT COUNT(Name) 
+         FROM badges 
+         WHERE Name = 'Student')
+    ) AS PercentageDifference",1,1,0,0,0,challenging
+600,codebase_community,simple,0,ok,ok,975,58,stop,"SELECT 
+    p.Id, 
+    p.ViewCount, 
+    pl.RelatedPostId
+FROM 
+    posts p
+JOIN 
+    postLinks pl ON p.Id = pl.PostId
+WHERE 
+    pl.RelatedPostId = 61217;",1,1,0,0,1,simple
+601,codebase_community,simple,1,ok,ok,957,36,stop,"SELECT p.Score, pl.LinkTypeId
+FROM posts p
+JOIN postLinks pl ON p.Id = pl.PostId
+WHERE p.Id = 395;",1,1,0,0,0,simple
+606,codebase_community,simple,1,ok,ok,999,30,stop,"SELECT Name 
+FROM badges 
+WHERE Date = '2010-07-19 19:39:08.0';",1,1,0,0,1,simple
+614,codebase_community,simple,0,ok,ok,987,54,stop,"SELECT CAST(SUM(CASE WHEN b.Name = 'Teacher' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(u.Id) AS Percentage
+FROM badges b
+JOIN users u ON b.UserId = u.Id;",1,1,0,1,0,simple
+619,codebase_community,simple,1,ok,ok,968,46,stop,"SELECT COUNT(DISTINCT u.Id) 
+FROM badges b 
+JOIN users u ON b.UserId = u.Id 
+WHERE b.Name = 'Supporter' AND u.Age BETWEEN 19 AND 65;",1,1,0,0,0,simple
+624,codebase_community,simple,1,ok,ok,959,17,stop,"SELECT DisplayName 
+FROM users 
+WHERE Id = 30;",1,1,0,0,0,simple
+629,codebase_community,simple,0,"error:near ""WHERE"": syntax error",ok,985,52,stop,"SELECT 
+    DIVIDE(
+        COUNT(Id) 
+        WHERE YEAR(CreationDate) = 2010, 
+        COUNT(Id) 
+        WHERE YEAR(CreationDate) = 2011
+    ) 
+FROM votes;",1,1,0,1,1,simple
+634,codebase_community,challenging,0,ok,ok,993,77,stop,"SELECT 
+    p.Id, 
+    p.ViewCount, 
+    p.Title, 
+    p.OwnerDisplayName
+FROM 
+    posts p
+JOIN 
+    users u ON p.OwnerUserId = u.Id
+WHERE 
+    u.DisplayName IN ('Harvey Motulsky', 'Noah Snyder')
+ORDER BY 
+    ViewCount DESC
+LIMIT 1;",1,1,0,0,0,challenging
+636,codebase_community,simple,0,ok,ok,968,34,stop,"SELECT COUNT(Id) 
+FROM comments 
+WHERE Score < 60 AND UserId = (SELECT Id FROM users WHERE DisplayName = 'Neil McGuigan');",1,1,0,0,0,simple
+637,codebase_community,moderate,0,ok,ok,987,69,stop,"SELECT T1.TagName
+FROM tags AS T1
+JOIN posts AS T2 ON T1.ExcerptPostId = T2.Id
+JOIN users AS T3 ON T2.OwnerUserId = T3.Id
+WHERE T3.DisplayName = 'Mark Meckes' AND T2.CommentCount = 0;",1,1,0,0,1,moderate
+639,codebase_community,challenging,0,ok,ok,993,83,stop,"SELECT 
+    CAST(COUNT(CASE WHEN T2.TagName = 'r' THEN T1.Id ELSE NULL END) AS REAL) * 100 / 
+    COUNT(T1.Id) AS percentage
+FROM 
+    posts T1
+JOIN 
+    tags T2 ON T1.Id = T2.ExcerptPostId
+WHERE 
+    T1.OwnerDisplayName = 'Community';",1,1,0,1,1,challenging
+646,codebase_community,simple,1,ok,ok,967,45,stop,"SELECT 
+    p.Title, 
+    c.UserDisplayName
+FROM 
+    comments c
+JOIN 
+    posts p ON c.PostId = p.Id
+WHERE 
+    c.Score > 60;",1,1,0,0,1,simple
+649,codebase_community,simple,0,error:no such column: ph.LastEditDate,ok,965,127,stop,"SELECT 
+    ph.Id, 
+    ph.PostHistoryTypeId, 
+    ph.PostId, 
+    ph.RevisionGUID, 
+    ph.CreationDate, 
+    ph.UserId, 
+    ph.Text, 
+    ph.Comment, 
+    ph.UserDisplayName, 
+    COUNT(ph.Id) AS PostHistoryCount, 
+    MAX(ph.LastEditDate) AS LastEditDate
+FROM 
+    postHistory ph
+JOIN 
+    posts p ON ph.PostId = p.Id
+WHERE 
+    p.Title = 'What is the best introductory Bayesian statistics textbook?'
+GROUP BY 
+    ph.Id;",1,1,0,0,1,simple
+652,codebase_community,moderate,0,error:no such function: YEAR,ok,987,154,stop,"SELECT 
+    p.Id AS PostId, 
+    b.Name AS BadgeName
+FROM 
+    badges b
+JOIN 
+    comments c ON b.UserId = c.UserId
+JOIN 
+    posts p ON c.PostId = p.Id
+WHERE 
+    b.Date BETWEEN '2013-01-01' AND '2013-12-31'
+    AND b.UserId IN (
+        SELECT 
+            UserId
+        FROM 
+            comments
+        WHERE 
+            YEAR(CreationDate) = 2013
+            AND UserDisplayName = 'Samuel'
+    )
+    AND p.Id IN (
+        SELECT 
+            PostId
+        FROM 
+            comments
+        WHERE 
+            YEAR(CreationDate) = 2013
+    );",1,1,0,0,1,moderate
+658,codebase_community,simple,1,ok,ok,973,21,stop,"SELECT Title
+FROM posts
+ORDER BY ViewCount DESC
+LIMIT 5;",1,1,0,1,1,simple
+660,codebase_community,simple,1,ok,ok,962,22,stop,"SELECT OwnerUserId 
+FROM posts 
+ORDER BY FavoriteCount DESC 
+LIMIT 1;",1,1,0,1,0,simple
+665,codebase_community,moderate,0,error:misuse of aggregate function COUNT(),ok,991,82,stop,"SELECT 
+    AVG(COUNT(Id)) / 12 AS AverageMonthlyLinks
+FROM 
+    postLinks
+WHERE 
+    YEAR(CreationDate) = 2010
+    AND PostId IN (
+        SELECT 
+            Id
+        FROM 
+            posts
+        WHERE 
+            YEAR(CreationDate) = 2010
+            AND AnswerCount <= 2
+    );",1,1,0,1,0,moderate
+671,codebase_community,simple,1,ok,ok,974,53,stop,"SELECT T2.DisplayName 
+FROM badges AS T1 
+INNER JOIN users AS T2 ON T1.UserId = T2.Id 
+WHERE T1.Name = 'Autobiographer' 
+ORDER BY T1.Date ASC 
+LIMIT 1;",1,1,0,0,1,simple
+673,codebase_community,simple,1,ok,ok,975,44,stop,"SELECT AVG(v.PostId) AS avg_posts_voted
+FROM votes v
+JOIN users u ON v.UserId = u.Id
+WHERE u.Age = (SELECT MAX(Age) FROM users);",1,1,0,0,0,simple
+689,codebase_community,simple,0,ok,ok,973,59,stop,"SELECT 
+    u.DisplayName, 
+    u.Location
+FROM 
+    posts p
+JOIN 
+    users u ON p.LastEditorUserId = u.Id
+WHERE 
+    p.Id = 183
+ORDER BY 
+    p.LastEditDate DESC
+LIMIT 1;",1,1,0,0,0,simple
+692,codebase_community,moderate,0,ok,ok,994,94,stop,"SELECT 
+    SUBSTR(CreationDate, 1, 11) AS CreationDate,
+    SUBSTR(Date, 1, 11) AS Date,
+    SUBSTR(CreationDate, 1, 11) - SUBSTR(Date, 1, 11) AS TimeToBadge
+FROM 
+    badges
+JOIN 
+    users ON badges.UserId = users.Id
+WHERE 
+    users.DisplayName = 'Zolomon';",1,1,0,0,0,moderate
+693,codebase_community,simple,0,ok,timeout,971,70,stop,"SELECT 
+    COUNT(p.Id) AS PostCount,
+    COUNT(c.Id) AS CommentCount
+FROM 
+    posts p
+JOIN 
+    users u ON p.OwnerUserId = u.Id
+JOIN 
+    comments c ON c.UserId = u.Id
+WHERE 
+    u.Id = (SELECT MAX(Id) FROM users);",1,1,0,0,1,simple
+694,codebase_community,moderate,1,ok,ok,984,88,stop,"SELECT 
+    c.Text, 
+    u.DisplayName
+FROM 
+    comments c
+JOIN 
+    users u ON c.UserId = u.Id
+WHERE 
+    c.PostId IN (
+        SELECT 
+            p.Id
+        FROM 
+            posts p
+        WHERE 
+            p.Title = 'Analysing wind data with R'
+    )
+ORDER BY 
+    c.CreationDate DESC
+LIMIT 10;",1,1,0,0,1,moderate
+698,codebase_community,simple,0,ok,ok,967,81,stop,"SELECT 
+    COUNT(C.Id) AS CommentCount,
+    COUNT(V.Id) AS AnswerCount
+FROM 
+    comments C
+JOIN 
+    posts P ON C.PostId = P.Id
+JOIN 
+    votes V ON P.Id = V.PostId
+WHERE 
+    P.Title = 'Clustering 1D data'
+    AND V.VoteTypeId = 2;",1,1,0,0,1,simple
+701,codebase_community,challenging,0,ok,timeout,1000,97,stop,"SELECT 
+    CAST(SUM(CASE WHEN p.Score > 50 THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    (SELECT COUNT(*) FROM posts p JOIN users u ON p.OwnerUserId = u.Id WHERE u.Reputation = (SELECT MAX(Reputation) FROM users))
+FROM posts p JOIN users u ON p.OwnerUserId = u.Id
+WHERE u.Reputation = (SELECT MAX(Reputation) FROM users)",1,1,0,1,0,challenging
+707,codebase_community,moderate,1,ok,ok,993,55,stop,"SELECT 
+    c.Text
+FROM 
+    comments c
+JOIN 
+    posts p ON c.PostId = p.Id
+WHERE 
+    p.ViewCount BETWEEN 100 AND 150
+ORDER BY 
+    c.Score DESC
+LIMIT 1;",1,1,0,1,0,moderate
+708,codebase_community,moderate,0,ok,ok,967,44,stop,"SELECT u.CreationDate, u.Age
+FROM users u
+JOIN comments c ON u.Id = c.UserId
+WHERE c.UserDisplayName LIKE '%http://%' AND u.Age IS NOT NULL;",1,1,0,0,0,moderate
+713,codebase_community,simple,1,ok,ok,973,35,stop,"SELECT u.UpVotes 
+FROM comments c 
+JOIN users u ON c.UserId = u.Id 
+WHERE c.Text = 'R is also lazy evaluated.';",1,1,0,0,0,simple
+714,codebase_community,simple,1,ok,ok,977,29,stop,"SELECT Text 
+FROM comments 
+WHERE UserId = (SELECT Id FROM users WHERE DisplayName = 'Harvey Motulsky');",1,1,0,0,0,simple
+723,superhero,moderate,1,ok,ok,555,66,stop,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_power ON superhero.id = hero_power.hero_id 
+JOIN superpower ON hero_power.power_id = superpower.id 
+WHERE superhero.eye_colour_id = (SELECT id FROM colour WHERE colour = 'Blue') 
+  AND superpower.power_name = 'Agility';",1,1,0,1,0,moderate
+724,superhero,challenging,1,ok,ok,570,70,stop,"SELECT T1.superhero_name
+FROM superhero AS T1
+JOIN colour AS T2 ON T1.eye_colour_id = T2.id
+JOIN colour AS T3 ON T1.hair_colour_id = T3.id
+WHERE T2.colour = 'Blue' AND T3.colour = 'Blond';",1,1,0,1,0,challenging
+726,superhero,moderate,0,error:no such column: publisher_name,ok,543,39,stop,"SELECT 
+    superhero_name, 
+    height_cm
+FROM 
+    superhero
+WHERE 
+    publisher_name = 'Marvel Comics'
+ORDER BY 
+    height_cm DESC;",1,1,0,1,0,moderate
+730,superhero,challenging,1,ok,ok,548,68,stop,"SELECT s.superhero_name
+FROM superhero s
+JOIN publisher p ON s.publisher_id = p.id
+JOIN hero_power hp ON s.id = hp.hero_id
+JOIN superpower sp ON hp.power_id = sp.id
+WHERE p.publisher_name = 'Marvel Comics' AND sp.power_name = 'Super Strength';",1,1,0,0,0,challenging
+733,superhero,moderate,1,ok,ok,543,46,stop,"SELECT COUNT(*) 
+FROM superhero 
+WHERE publisher_id IN (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics') 
+AND eye_colour_id IN (SELECT id FROM colour WHERE colour = 'Gold');",1,1,0,0,0,moderate
+738,superhero,simple,1,ok,ok,537,55,stop,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_attribute ha ON s.id = ha.hero_id
+JOIN attribute a ON ha.attribute_id = a.id
+WHERE a.attribute_name = 'Durability' AND ha.attribute_value < 50;",1,1,0,0,0,simple
+739,superhero,moderate,1,ok,ok,540,60,stop,"SELECT T1.superhero_name
+FROM superhero AS T1
+JOIN hero_power AS T2 ON T1.id = T2.hero_id
+JOIN superpower AS T3 ON T2.power_id = T3.id
+WHERE T3.power_name = 'Death Touch';",1,1,0,0,0,moderate
+740,superhero,moderate,0,error:no such column: attribute.attribute_value,ok,542,70,stop,"SELECT COUNT(*) 
+FROM superhero 
+JOIN hero_attribute ON superhero.id = hero_attribute.hero_id 
+JOIN attribute ON hero_attribute.attribute_id = attribute.id 
+WHERE attribute.attribute_name = 'Strength' 
+  AND attribute.attribute_value = 100 
+  AND superhero.gender_id = (SELECT id FROM gender WHERE gender = 'Female');",1,1,0,0,0,moderate
+743,superhero,challenging,0,ok,ok,597,74,stop,"SELECT 
+    CAST(SUM(CASE WHEN alignment_id = 1 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(id) AS percentage_bad_alignment,
+    COUNT(CASE WHEN alignment_id = 1 AND publisher_id = 1 THEN id ELSE NULL END) AS count_marvel_bad_alignment
+FROM superhero;",1,1,0,0,0,challenging
+744,superhero,challenging,0,ok,ok,571,81,stop,"SELECT 
+    SUM(CASE WHEN T2.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) - 
+    SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS difference
+FROM 
+    superhero AS T1
+JOIN 
+    publisher AS T2 ON T1.publisher_id = T2.id;",1,1,0,0,0,challenging
+745,superhero,simple,1,ok,ok,517,17,stop,SELECT id FROM publisher WHERE publisher_name = 'Star Trek';,1,1,0,1,0,simple
+746,superhero,simple,1,ok,ok,523,29,stop,"SELECT AVG(ha.attribute_value) 
+FROM hero_attribute ha 
+JOIN superhero s ON ha.hero_id = s.id;",1,1,0,0,0,simple
+750,superhero,simple,1,ok,ok,529,45,stop,"SELECT AVG(T2.weight_kg) 
+FROM gender AS T1 
+INNER JOIN superhero AS T2 
+ON T1.id = T2.gender_id 
+WHERE T1.gender = 'Female';",1,1,0,0,0,simple
+751,superhero,moderate,0,error:no such column: T2.power_name,ok,528,80,stop,"SELECT T2.power_name 
+FROM superhero AS T1 
+INNER JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+INNER JOIN superpower AS T3 ON T2.power_id = T3.id 
+INNER JOIN gender AS T4 ON T1.gender_id = T4.id 
+WHERE T4.gender = 'Male' 
+LIMIT 5;",1,1,0,0,1,moderate
+755,superhero,simple,1,ok,ok,531,50,stop,"SELECT T1.full_name 
+FROM superhero AS T1 
+JOIN race AS T2 ON T1.race_id = T2.id 
+WHERE T2.race = 'Demi-God' 
+LIMIT 5;",1,1,0,0,0,simple
+758,superhero,moderate,0,ok,ok,551,69,stop,"SELECT T2.colour 
+FROM superhero AS T1 
+INNER JOIN colour AS T2 ON T1.hair_colour_id = T2.id 
+INNER JOIN race AS T3 ON T1.race_id = T3.id 
+WHERE T1.height_cm = 185 AND T3.race = 'human';",1,1,0,0,0,moderate
+759,superhero,simple,1,ok,ok,539,48,stop,"SELECT T2.colour 
+FROM superhero AS T1 
+INNER JOIN colour AS T2 
+ON T1.eye_colour_id = T2.id 
+ORDER BY T1.weight_kg DESC 
+LIMIT 1;",1,1,0,0,1,simple
+760,superhero,challenging,0,"error:near "")"": syntax error",ok,580,84,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) * 100.0 / COUNT(T1.id)) AS percentage
+FROM 
+    superhero AS T1
+JOIN 
+    publisher AS T2 ON T1.publisher_id = T2.id
+WHERE 
+    T1.height_cm BETWEEN 150 AND 180;",1,1,0,1,0,challenging
+763,superhero,simple,0,ok,ok,523,36,stop,"SELECT ha.attribute_value 
+FROM hero_attribute ha 
+JOIN superhero s ON ha.hero_id = s.id 
+WHERE s.superhero_name = 'Abomination';",1,1,0,0,1,simple
+768,superhero,simple,1,ok,ok,527,31,stop,"SELECT COUNT(id) 
+FROM superhero 
+WHERE publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Dark Horse Comics');",1,1,0,1,0,simple
+769,superhero,challenging,0,ok,ok,552,79,stop,"SELECT s.superhero_name
+FROM superhero s
+JOIN hero_attribute ha ON s.id = ha.hero_id
+JOIN attribute a ON ha.attribute_id = a.id
+JOIN publisher p ON s.publisher_id = p.id
+WHERE a.attribute_name = 'durability'
+AND p.publisher_name = 'Dark Horse Comics'
+ORDER BY ha.attribute_value DESC
+LIMIT 1;",1,1,0,1,1,challenging
+772,superhero,challenging,0,ok,ok,566,161,stop,"SELECT 
+    T1.colour AS eyes,
+    T2.colour AS hair,
+    T3.colour AS skin_colour
+FROM 
+    colour T1
+INNER JOIN 
+    superhero T4 ON T1.id = T4.eye_colour_id
+INNER JOIN 
+    colour T2 ON T2.id = T4.hair_colour_id
+INNER JOIN 
+    colour T3 ON T3.id = T4.skin_colour_id
+INNER JOIN 
+    superhero T5 ON T5.publisher_id = (
+        SELECT 
+            id
+        FROM 
+            publisher
+        WHERE 
+            publisher_name = 'Dark Horse Comics'
+    )
+INNER JOIN 
+    gender T6 ON T6.id = T5.gender_id
+WHERE 
+    T6.gender = 'Female';",1,1,0,0,0,challenging
+773,superhero,challenging,1,ok,ok,561,100,stop,"SELECT 
+    s.superhero_name, 
+    p.publisher_name
+FROM 
+    superhero s
+JOIN 
+    colour e ON s.eye_colour_id = e.id
+JOIN 
+    colour h ON s.hair_colour_id = h.id
+JOIN 
+    colour sk ON s.skin_colour_id = sk.id
+JOIN 
+    publisher p ON s.publisher_id = p.id
+WHERE 
+    e.colour = h.colour AND h.colour = sk.colour;",1,1,0,0,0,challenging
+775,superhero,challenging,0,error:no such column: T1.gender,ok,571,79,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.colour = 'Blue' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.gender)
+FROM 
+    superhero AS T1
+INNER JOIN 
+    colour AS T2 ON T1.skin_colour_id = T2.id
+WHERE 
+    T1.gender = 'Female';",1,1,0,1,0,challenging
+777,superhero,simple,1,ok,ok,526,44,stop,"SELECT T2.gender 
+FROM superhero AS T1 
+INNER JOIN gender AS T2 ON T1.gender_id = T2.id 
+WHERE T1.superhero_name = 'Agent 13';",1,1,0,0,0,simple
+778,superhero,simple,1,ok,ok,524,61,stop,"SELECT T1.superhero_name 
+FROM superhero AS T1 
+JOIN hero_power AS T2 ON T1.id = T2.hero_id 
+JOIN superpower AS T3 ON T2.power_id = T3.id 
+WHERE T3.power_name = 'Adaptation';",1,1,0,0,0,simple
+783,superhero,simple,1,ok,ok,536,62,stop,"SELECT T2.colour 
+FROM superhero AS T1 
+INNER JOIN colour AS T2 
+ON T1.eye_colour_id = T2.id 
+INNER JOIN colour AS T3 
+ON T1.skin_colour_id = T3.id 
+WHERE T3.colour = 'Gold';",1,1,0,0,0,simple
+788,superhero,challenging,0,error:no such column: T2.gender,ok,569,80,stop,"SELECT 
+  CAST(SUM(CASE WHEN T2.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.publisher_name) AS percent
+FROM 
+  publisher T1
+  INNER JOIN superhero T2 ON T1.id = T2.publisher_id
+WHERE 
+  T1.publisher_name = 'Marvel Comics';",1,1,0,0,0,challenging
+789,superhero,simple,1,ok,ok,529,46,stop,"SELECT AVG(T1.weight_kg) 
+FROM superhero AS T1 
+JOIN race AS T2 ON T1.race_id = T2.id 
+WHERE T2.race = 'Alien';",1,1,0,0,0,simple
+791,superhero,simple,0,ok,ok,524,32,stop,"SELECT 
+    alignment_id,
+    AVG(height_cm) AS average_height
+FROM 
+    superhero
+GROUP BY 
+    alignment_id;",1,1,0,0,0,simple
+793,superhero,simple,1,ok,ok,545,25,stop,"SELECT COUNT(*) 
+FROM superhero 
+WHERE race_id = 21 AND gender_id = 1;",1,1,0,0,0,simple
+794,superhero,moderate,1,ok,ok,529,70,stop,"SELECT T1.superhero_name
+FROM superhero AS T1
+JOIN hero_attribute AS T2 ON T1.id = T2.hero_id
+JOIN attribute AS T3 ON T2.attribute_id = T3.id
+WHERE T3.attribute_name = 'Speed'
+ORDER BY T2.attribute_value DESC
+LIMIT 1;",1,1,0,1,1,moderate
+795,superhero,simple,1,ok,ok,520,19,stop,"SELECT COUNT(*) 
+FROM superhero 
+WHERE alignment_id = 3;",1,1,0,0,0,simple
+797,superhero,moderate,1,ok,ok,552,56,stop,"SELECT s.superhero_name
+FROM superhero s
+JOIN colour c ON s.eye_colour_id = c.id
+JOIN colour h ON s.hair_colour_id = h.id
+WHERE c.colour = 'Blue' AND h.colour = 'Brown';",1,1,0,1,0,moderate
+802,superhero,simple,0,ok,ok,522,25,stop,"SELECT superhero_name 
+FROM superhero 
+WHERE height_cm = ( SELECT MAX(height_cm) FROM superhero );",1,1,0,0,0,simple
+805,superhero,simple,0,ok,ok,529,26,stop,"SELECT full_name 
+FROM superhero 
+WHERE weight_kg = 0 OR weight_kg IS NULL;",1,1,0,0,0,simple
+806,superhero,simple,1,ok,ok,548,48,stop,"SELECT T2.colour 
+FROM superhero AS T1 
+INNER JOIN colour AS T2 
+ON T1.eye_colour_id = T2.id 
+WHERE T1.full_name = 'Karen Beecher-Duncan';",1,1,0,1,0,simple
+808,superhero,simple,1,ok,ok,545,52,stop,"SELECT T2.race 
+FROM superhero AS T1 
+INNER JOIN race AS T2 ON T1.race_id = T2.id 
+WHERE T1.weight_kg = 108 AND T1.height_cm = 188;",1,1,0,1,0,simple
+809,superhero,simple,1,ok,ok,526,42,stop,"SELECT T2.publisher_name 
+FROM superhero AS T1 
+INNER JOIN publisher AS T2 
+ON T1.publisher_id = T2.id 
+WHERE T1.id = 38;",1,1,0,1,0,simple
+813,superhero,simple,1,ok,ok,528,47,stop,"SELECT AVG(ha.attribute_value) 
+FROM hero_attribute ha 
+JOIN superhero s ON ha.hero_id = s.id 
+JOIN alignment a ON s.alignment_id = a.id 
+WHERE a.alignment = 'Neutral';",1,1,0,1,0,simple
+818,superhero,challenging,1,ok,ok,569,78,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.gender_id = 2 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.id) 
+FROM 
+    alignment AS T1 
+INNER JOIN 
+    superhero AS T2 ON T1.id = T2.alignment_id 
+WHERE 
+    T1.id = 2;",1,1,0,0,0,challenging
+819,superhero,challenging,1,ok,ok,595,79,stop,"SELECT 
+    SUM(CASE WHEN T1.eye_colour_id = 7 THEN 1 ELSE 0 END) - SUM(CASE WHEN T1.eye_colour_id = 1 THEN 1 ELSE 0 END) AS difference
+FROM 
+    superhero T1
+WHERE 
+    T1.weight_kg = 0 OR T1.weight_kg IS NULL;",1,1,0,0,1,challenging
+822,superhero,moderate,1,ok,ok,543,44,stop,"SELECT COUNT(*) 
+FROM superhero 
+WHERE alignment_id = (SELECT id FROM alignment WHERE alignment = 'Bad') 
+AND skin_colour_id = (SELECT id FROM colour WHERE colour = 'Green');",1,1,0,0,0,moderate
+829,superhero,challenging,1,ok,ok,566,81,stop,"SELECT 
+    SUM(CASE WHEN T2.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) - 
+    SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS difference
+FROM 
+    superhero AS T1
+JOIN 
+    publisher AS T2 ON T1.publisher_id = T2.id;",1,1,0,0,0,challenging
+830,superhero,moderate,1,ok,ok,533,71,stop,"SELECT T1.attribute_name
+FROM attribute AS T1
+JOIN hero_attribute AS T2 ON T1.id = T2.attribute_id
+JOIN superhero AS T3 ON T2.hero_id = T3.id
+WHERE T3.superhero_name = 'Black Panther'
+ORDER BY T2.attribute_value ASC
+LIMIT 1;",1,1,0,0,0,moderate
+834,superhero,challenging,0,error:no such column: T2.gender,ok,575,81,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.gender = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.publisher_name) 
+FROM 
+    superhero AS T1 
+INNER JOIN 
+    publisher AS T2 ON T1.publisher_id = T2.id 
+WHERE 
+    T2.publisher_name = 'George Lucas';",1,1,0,1,0,challenging
+835,superhero,challenging,1,ok,ok,575,77,stop,"SELECT 
+    CAST(SUM(CASE WHEN alignment_id = (SELECT id FROM alignment WHERE alignment = 'Good') THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    COUNT(publisher_id) AS percentage
+FROM 
+    superhero
+WHERE 
+    publisher_id = (SELECT id FROM publisher WHERE publisher_name = 'Marvel Comics');",1,1,0,0,1,challenging
+838,superhero,simple,1,ok,ok,515,20,stop,"SELECT full_name 
+FROM superhero 
+WHERE superhero_name = 'Alien';",1,1,0,0,0,simple
+845,superhero,moderate,1,ok,ok,559,69,stop,"SELECT T1.power_name
+FROM superpower AS T1
+JOIN hero_power AS T2 ON T1.id = T2.power_id
+JOIN superhero AS T3 ON T2.hero_id = T3.id
+WHERE T3.height_cm > (SELECT AVG(height_cm) * 0.8 FROM superhero);",1,1,0,0,0,moderate
+851,formula_1,simple,0,ok,ok,1237,60,stop,"SELECT T1.position 
+FROM constructorStandings AS T1 
+JOIN constructors AS T2 ON T1.constructorId = T2.constructorId 
+JOIN circuits AS T3 ON T2.constructorRef = T3.circuitRef 
+WHERE T2.name = 'Renault';",1,1,1,1,0,simple
+856,formula_1,simple,1,ok,ok,1234,47,stop,"SELECT T1.time 
+FROM races AS T1 
+INNER JOIN circuits AS T2 
+ON T1.circuitId = T2.circuitId 
+WHERE T2.name = 'Sepang International Circuit';",1,1,0,0,1,simple
+864,formula_1,simple,0,ok,ok,1254,51,stop,"SELECT COUNT(DISTINCT driverId) 
+FROM results 
+WHERE raceId IN (
+    SELECT raceId 
+    FROM races 
+    WHERE date = '2015-11-29'
+) AND statusId != 4;",1,1,0,0,0,simple
+869,formula_1,moderate,1,ok,ok,1269,56,stop,"SELECT T1.url 
+FROM constructors AS T1 
+INNER JOIN constructorResults AS T2 
+ON T1.constructorId = T2.constructorId 
+WHERE T2.raceId = 9 
+ORDER BY T2.points DESC 
+LIMIT 1;",1,1,0,0,0,moderate
+872,formula_1,simple,0,ok,ok,1279,87,stop,"SELECT D.code
+FROM drivers D
+JOIN qualifying Q ON D.driverId = Q.driverId
+WHERE Q.raceId = 45 AND Q.q3 LIKE 'M:SS%' AND D.code LIKE '%[0-9][0-9]:[0-9][0-9]:[0-9][0-9]'
+AND Q.q3 = '0:01:33';",1,1,0,1,0,simple
+873,formula_1,simple,0,error:no such column: T2.time,ok,1240,62,stop,"SELECT T2.time 
+FROM results AS T1 
+INNER JOIN drivers AS T2 
+ON T1.driverId = T2.driverId 
+WHERE T1.raceId = 743 AND T2.forename = 'Bruce' AND T2.surname = 'McLaren';",1,1,0,0,0,simple
+876,formula_1,simple,0,ok,ok,1258,57,stop,"SELECT COUNT(DISTINCT driverId) 
+FROM results 
+WHERE raceId IN (SELECT raceId FROM races WHERE date = '2015-11-29') 
+AND statusId IN (SELECT statusId FROM status WHERE status = 'Did not finish');",1,1,1,1,0,simple
+880,formula_1,challenging,0,ok,ok,1344,164,stop,"SELECT 
+    (SUBSTR(fastestLapSpeed, 2, LENGTH(fastestLapSpeed) - 2) - 
+     (SELECT SUBSTR(fastestLapSpeed, 2, LENGTH(fastestLapSpeed) - 2) 
+      FROM results 
+      WHERE raceId = 854)) * 100 / 
+    (SELECT SUBSTR(fastestLapSpeed, 2, LENGTH(fastestLapSpeed) - 2) 
+     FROM results 
+     WHERE raceId = 853) AS percentage
+FROM results 
+WHERE driverId = (SELECT driverId 
+                  FROM drivers 
+                  WHERE forename = 'Paul' AND surname = 'di Resta') 
+  AND raceId = 853;",1,1,0,1,1,challenging
+882,formula_1,simple,1,ok,ok,1237,29,stop,"SELECT year 
+FROM races 
+WHERE name LIKE '%Singapore Grand Prix%' 
+ORDER BY year ASC 
+LIMIT 1;",1,1,0,1,0,simple
+888,formula_1,simple,0,ok,ok,1241,60,stop,"SELECT 
+    C.name, 
+    C.location 
+FROM 
+    circuits C 
+JOIN 
+    races R ON C.circuitId = R.circuitId 
+WHERE 
+    R.year = (SELECT MIN(year) FROM races WHERE name LIKE '%European Grand Prix%');",1,1,0,0,0,simple
+892,formula_1,moderate,0,ok,ok,1257,67,stop,"SELECT 
+    D.forename, 
+    D.surname, 
+    MAX(R.points) AS max_points
+FROM 
+    results R
+JOIN 
+    drivers D ON R.driverId = D.driverId
+GROUP BY 
+    D.driverId
+ORDER BY 
+    max_points DESC
+LIMIT 1;",1,1,0,0,0,moderate
+894,formula_1,moderate,0,ok,ok,1265,86,stop,"SELECT 
+    D.forename, 
+    D.surname, 
+    R.name AS List_the_race, 
+    LT.time AS Best_lap_time
+FROM 
+    lapTimes LT
+JOIN 
+    drivers D ON LT.driverId = D.driverId
+JOIN 
+    races R ON LT.raceId = R.raceId
+ORDER BY 
+    LT.milliseconds ASC
+LIMIT 1;",1,1,0,0,0,moderate
+896,formula_1,challenging,0,error:no such column: surname,ok,1286,69,stop,"SELECT 
+    CAST(SUM(CASE WHEN position > 1 THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    COUNT(raceId) AS percentage
+FROM 
+    results
+WHERE 
+    surname = 'Hamilton' AND 
+    YEAR(races.date) >= 2010;",1,1,0,0,0,challenging
+897,formula_1,moderate,0,ok,ok,1269,76,stop,"SELECT 
+    D.forename, 
+    D.surname, 
+    D.nationality, 
+    MAX(R.points) AS max_points
+FROM 
+    drivers D
+JOIN 
+    results R ON D.driverId = R.driverId
+GROUP BY 
+    D.driverId
+ORDER BY 
+    MAX(R.points) DESC
+LIMIT 1;",1,1,0,0,0,moderate
+903,formula_1,moderate,0,error:ambiguous column name: raceId,ok,1243,90,stop,"SELECT COUNT(raceId) 
+FROM results 
+JOIN races ON results.raceId = races.raceId 
+JOIN circuits ON races.circuitId = circuits.circuitId 
+JOIN drivers ON results.driverId = drivers.driverId 
+WHERE drivers.forename = 'Michael' AND drivers.surname = 'Schumacher' 
+  AND circuits.name = 'Sepang International Circuit' 
+  AND results.position = 1;",1,1,0,0,0,moderate
+910,formula_1,simple,1,ok,ok,1249,19,stop,"SELECT lat, lng FROM circuits WHERE name = 'Silverstone Circuit';",1,1,0,0,0,simple
+915,formula_1,simple,0,error:no such column: T1.country,ok,1250,45,stop,"SELECT T1.country 
+FROM drivers AS T1 
+JOIN circuits AS T2 ON T1.driverId = T2.circuitId 
+ORDER BY T1.dob DESC 
+LIMIT 1;",1,1,0,0,0,simple
+921,formula_1,simple,0,ok,ok,1240,48,stop,"SELECT c.name, r.name, r.date, r.time, r.url
+FROM circuits c
+JOIN races r ON c.circuitId = r.circuitId
+WHERE c.name = 'Silverstone Circuit';",1,1,0,0,0,simple
+924,formula_1,simple,0,ok,ok,1242,42,stop,"SELECT date 
+FROM races 
+WHERE circuitId IN (
+    SELECT circuitId 
+    FROM circuits 
+    WHERE name = 'Barcelona-Catalunya'
+) 
+ORDER BY date;",1,1,0,0,0,simple
+927,formula_1,simple,1,ok,ok,1243,60,stop,"SELECT 
+    D.forename, 
+    D.surname
+FROM 
+    results R
+JOIN 
+    drivers D ON R.driverId = D.driverId
+WHERE 
+    R.fastestLapSpeed = (SELECT MAX(fastestLapSpeed) FROM results);",1,1,0,0,0,simple
+930,formula_1,simple,0,error:no such column: T1.name,ok,1263,60,stop,"SELECT T1.name
+FROM results AS T1
+JOIN drivers AS T2 ON T1.driverId = T2.driverId
+WHERE T2.forename = 'Lewis' AND T2.surname = 'Hamilton'
+ORDER BY T1.rank ASC
+LIMIT 1;",1,1,0,0,0,simple
+931,formula_1,moderate,0,error:no such column: T2.fastestLapSpeed,ok,1264,77,stop,"SELECT MAX(T2.fastestLapSpeed) 
+FROM results AS T1 
+INNER JOIN drivers AS T2 ON T1.driverId = T2.driverId 
+INNER JOIN races AS T3 ON T1.raceId = T3.raceId 
+WHERE T3.name = 'Spanish Grand Prix' AND T3.year = 2009;",1,1,0,0,0,moderate
+934,formula_1,moderate,1,ok,ok,1263,90,stop,"SELECT 
+    D.forename, 
+    D.surname
+FROM 
+    drivers D
+JOIN 
+    results R ON D.driverId = R.driverId
+JOIN 
+    races RA ON R.raceId = RA.raceId
+JOIN 
+    seasons S ON RA.year = S.year
+WHERE 
+    R.grid = 4 AND RA.name = 'Australian Grand Prix' AND S.year = 1989;",1,1,0,0,0,moderate
+937,formula_1,simple,0,ok,ok,1260,64,stop,"SELECT T2.time 
+FROM results AS T1 
+INNER JOIN races AS T2 
+ON T1.raceId = T2.raceId 
+WHERE T1.rank = 2 
+AND T2.name = 'Chinese Grand Prix' 
+AND T2.year = 2008;",1,1,0,0,0,simple
+938,formula_1,moderate,1,ok,ok,1264,83,stop,"SELECT 
+    D.forename, D.surname, D.url
+FROM 
+    drivers D
+JOIN 
+    results R ON D.driverId = R.driverId
+JOIN 
+    races R2 ON R.raceId = R2.raceId
+WHERE 
+    R2.year = 2008 AND R2.name = 'Australian Grand Prix' AND R.position = 1;",1,1,0,0,0,moderate
+943,formula_1,moderate,0,ok,ok,1266,85,stop,"SELECT 
+    COUNT(CASE WHEN T2.time IS NOT NULL THEN T1.raceId END) / 
+    COUNT(T1.raceId) AS rate
+FROM 
+    results T1
+JOIN 
+    races T2 ON T1.raceId = T2.raceId
+WHERE 
+    T2.year = 2008 AND T2.name = 'Australian Grand Prix';",1,1,0,0,0,moderate
+944,formula_1,challenging,0,error:no such function: TIME_TO_SEC,ok,1305,188,stop,"SELECT 
+    (CAST(SUM(CASE WHEN T1.time IS NOT NULL THEN TIME_TO_SEC(T1.time) ELSE NULL END) AS REAL) - 
+     CAST(SUM(CASE WHEN T1.time IS NOT NULL AND T2.time IS NOT NULL THEN TIME_TO_SEC(T1.time) ELSE NULL END) AS REAL)) / 
+    SUM(CASE WHEN T2.time IS NOT NULL THEN TIME_TO_SEC(T2.time) ELSE NULL END) * 100 AS percentage
+FROM 
+    results T1
+JOIN 
+    results T2 ON T1.raceId = T2.raceId AND T1.position = 1 AND T2.position = (SELECT MAX(position) FROM results WHERE raceId = 2008 AND position IS NOT NULL)
+WHERE 
+    T1.raceId = 2008 AND T1.time IS NOT NULL AND T2.time IS NOT NULL;",1,1,0,0,1,challenging
+949,formula_1,simple,0,ok,ok,1227,39,stop,"SELECT c.name, cr.points
+FROM constructors c
+JOIN constructorResults cr ON c.constructorId = cr.constructorId
+ORDER BY cr.points DESC
+LIMIT 1;",1,1,0,1,1,simple
+953,formula_1,simple,0,ok,ok,1243,102,stop,"SELECT COUNT(DISTINCT T1.constructorId) 
+FROM results AS T1 
+JOIN constructors AS T2 ON T1.constructorId = T2.constructorId 
+JOIN drivers AS T3 ON T1.driverId = T3.driverId 
+JOIN circuits AS T4 ON T1.raceId = ( SELECT raceId FROM races WHERE circuitId = T4.circuitId ) 
+WHERE T3.nationality = 'French' AND T1.laps > 50;",1,1,0,0,0,simple
+954,formula_1,challenging,0,error:no such column: T2.time,ok,1305,98,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.time IS NOT NULL THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.driverId) AS race_completion_percentage
+FROM 
+    results AS T1
+INNER JOIN 
+    drivers AS T2 ON T1.driverId = T2.driverId
+WHERE 
+    T2.nationality = 'Japanese' AND T1.year BETWEEN 2007 AND 2009;",1,1,0,0,0,challenging
+955,formula_1,challenging,0,error:no such column: T2.time,ok,1276,90,stop,"SELECT 
+    AVG(T2.time) AS average_time
+FROM 
+    results AS T1
+INNER JOIN 
+    drivers AS T2 ON T1.driverId = T2.driverId
+INNER JOIN 
+    races AS T3 ON T1.raceId = T3.raceId
+WHERE 
+    T2.number = 1 AND T3.year < 1975 AND T1.time IS NOT NULL;",1,1,0,0,1,challenging
+958,formula_1,moderate,0,ok,ok,1238,65,stop,"SELECT 
+    D.forename, 
+    D.surname
+FROM 
+    results R
+JOIN 
+    drivers D ON R.driverId = D.driverId
+WHERE 
+    R.fastestLap = 1
+ORDER BY 
+    R.fastestLapTime ASC
+LIMIT 1;",1,1,0,0,1,moderate
+960,formula_1,moderate,0,error:no such column: T2.fastestLapSpeed,ok,1266,77,stop,"SELECT AVG(T2.fastestLapSpeed) 
+FROM results AS T1 
+INNER JOIN drivers AS T2 ON T1.driverId = T2.driverId 
+INNER JOIN races AS T3 ON T1.raceId = T3.raceId 
+WHERE T3.name = 'Spanish Grand Prix' AND T3.year = 2009;",1,1,0,0,0,moderate
+961,formula_1,simple,0,error:no such column: r.name,ok,1247,61,stop,"SELECT 
+    r.name, 
+    r.year
+FROM 
+    results AS r
+JOIN 
+    races AS ra ON r.raceId = ra.raceId
+WHERE 
+    r.time IS NOT NULL
+ORDER BY 
+    r.time ASC
+LIMIT 1;",1,1,0,0,0,simple
+962,formula_1,challenging,0,error:no such function: year,ok,1318,86,stop,"SELECT CAST(SUM(CASE WHEN year(dob) < 1985 AND laps > 50 THEN 1 ELSE 0 END) AS REAL) * 100 / 
+       SUM(CASE WHEN year(dob) BETWEEN 2000 AND 2005 THEN 1 ELSE 0 END) AS percentage
+FROM drivers
+WHERE year(dob) BETWEEN 2000 AND 2005;",1,1,0,0,1,challenging
+970,formula_1,moderate,0,timeout,ok,1272,125,stop,"SELECT D.forename, D.surname, LT.time
+FROM drivers D
+JOIN lapTimes LT ON D.driverId = LT.driverId
+JOIN results R ON D.driverId = R.driverId
+JOIN constructors C ON R.constructorId = C.constructorId
+WHERE D.nationality = 'German'
+AND D.dob BETWEEN '1980-01-01' AND '1990-12-31'
+AND LT.time = (SELECT MIN(LT2.time) FROM lapTimes LT2 WHERE LT2.driverId = LT.driverId)
+ORDER BY LT.time ASC
+LIMIT 3;",1,1,1,1,1,moderate
+971,formula_1,simple,0,ok,ok,1244,31,stop,"SELECT D.driverRef 
+FROM drivers D 
+WHERE nationality = 'GER' 
+ORDER BY D.dob 
+LIMIT 1;",1,1,0,1,1,simple
+972,formula_1,moderate,1,ok,ok,1274,61,stop,"SELECT 
+    D.driverId, 
+    D.code
+FROM 
+    drivers D
+JOIN 
+    results R ON D.driverId = R.driverId
+WHERE 
+    D.dob LIKE '%1971%' AND 
+    R.fastestLapTime IS NOT NULL;",1,1,0,1,1,moderate
+973,formula_1,moderate,0,ok,ok,1262,113,stop,"SELECT D.driverRef, D.forename, D.surname, D.dob, LT.time
+FROM drivers D
+JOIN lapTimes LT ON D.driverId = LT.driverId
+JOIN results R ON D.driverId = R.driverId
+JOIN constructors C ON R.constructorId = C.constructorId
+JOIN circuits Cir ON C.nationality = 'Spain'
+WHERE D.dob < '1982-01-01'
+AND LT.time = (SELECT MAX(time) FROM lapTimes)
+ORDER BY LT.time DESC
+LIMIT 10;",1,1,0,0,0,moderate
+974,formula_1,simple,0,ok,ok,1244,59,stop,"SELECT T1.year
+FROM seasons AS T1
+JOIN results AS T2 ON T1.year = T2.raceId
+WHERE T2.fastestLapTime IS NOT NULL
+ORDER BY T2.fastestLapTime DESC
+LIMIT 1;",1,1,1,1,1,simple
+976,formula_1,simple,0,error:no such column: R.lap,ok,1250,45,stop,"SELECT DISTINCT D.driverId
+FROM results R
+JOIN drivers D ON R.driverId = D.driverId
+WHERE R.lap = 1
+ORDER BY R.time DESC
+LIMIT 5;",1,1,0,0,0,simple
+981,formula_1,moderate,0,ok,ok,1277,113,stop,"SELECT 
+    r.year, 
+    r.name, 
+    r.date, 
+    r.time
+FROM 
+    races r
+JOIN 
+    results res ON r.raceId = res.raceId
+JOIN 
+    drivers d ON res.driverId = d.driverId
+JOIN 
+    qualifying q ON r.raceId = q.raceId
+WHERE 
+    d.dob = (SELECT MIN(dob) FROM drivers)
+AND 
+    q.qualifyId = (SELECT MIN(qualifyId) FROM qualifying)",1,1,0,1,1,moderate
+985,formula_1,simple,0,ok,ok,1249,71,stop,"SELECT D.driverRef, LT.time
+FROM drivers D
+JOIN lapTimes LT ON D.driverId = LT.driverId
+JOIN races R ON LT.raceId = R.raceId
+WHERE R.name = 'French Grand Prix' AND LT.lap = 3
+ORDER BY LT.time DESC
+LIMIT 1;",1,1,0,0,1,simple
+988,formula_1,challenging,0,ok,ok,1300,104,stop,"SELECT 
+    D.forename, 
+    D.surname, 
+    AVG(P.duration) AS avg_duration
+FROM 
+    drivers D
+JOIN 
+    pitStops P ON D.driverId = P.driverId
+WHERE 
+    D.nationality = 'German' 
+    AND D.dob BETWEEN '1980-01-01' AND '1985-12-31'
+GROUP BY 
+    D.driverId
+ORDER BY 
+    avg_duration ASC
+LIMIT 3;",1,1,0,1,1,challenging
+990,formula_1,challenging,0,ok,ok,1276,83,stop,"SELECT 
+    C.name AS constructorRefName, 
+    C.url AS website
+FROM 
+    results R
+JOIN 
+    constructors C ON R.constructorId = C.constructorId
+WHERE 
+    R.raceId = (SELECT raceId FROM races WHERE name = 'Singapore Grand Prix' AND year = 2009)
+ORDER BY 
+    R.points DESC
+LIMIT 1;",1,1,0,0,0,challenging
+993,formula_1,simple,1,ok,ok,1252,25,stop,"SELECT location, country, lat, lng 
+FROM circuits 
+WHERE name = 'Hungaroring';",1,1,1,0,1,simple
+994,formula_1,challenging,0,ok,ok,1267,105,stop,"SELECT 
+    r.points, 
+    c.name, 
+    c.nationality
+FROM 
+    results r
+JOIN 
+    constructors c ON r.constructorId = c.constructorId
+JOIN 
+    races ra ON r.raceId = ra.raceId
+WHERE 
+    ra.name = 'Monaco Grand Prix' AND 
+    ra.year BETWEEN 1980 AND 2010
+GROUP BY 
+    r.constructorId
+ORDER BY 
+    r.points DESC
+LIMIT 1;",1,1,0,0,0,challenging
+995,formula_1,moderate,0,ok,ok,1238,88,stop,"SELECT AVG(r.points) 
+FROM results r 
+JOIN drivers d ON r.driverId = d.driverId 
+WHERE d.forename = 'Lewis' AND d.surname = 'Hamilton' AND r.raceId IN (
+    SELECT r.raceId 
+    FROM races r 
+    JOIN circuits c ON r.circuitId = c.circuitId 
+    WHERE c.name = 'Turkish Grand Prix'
+);",1,1,0,0,0,moderate
+996,formula_1,simple,0,error:misuse of aggregate function COUNT(),ok,1260,42,stop,"SELECT 
+    AVG(COUNT(raceId)) AS average_races_per_year
+FROM 
+    races
+WHERE 
+    YEAR(date) BETWEEN 2000 AND 2010;",1,1,0,1,1,simple
+999,formula_1,simple,0,error:no such column: r.name,ok,1256,88,stop,"SELECT 
+    r.name, 
+    MIN(rt.fastestLapTime) AS fastestLapTime
+FROM 
+    results r
+JOIN 
+    races ra ON r.raceId = ra.raceId
+JOIN 
+    results rt ON r.raceId = rt.raceId
+GROUP BY 
+    r.raceId
+ORDER BY 
+    fastestLapTime DESC
+LIMIT 1;",1,1,1,1,1,simple
+1001,formula_1,challenging,1,ok,ok,1284,134,stop,"SELECT D.forename, D.surname
+FROM drivers D
+JOIN qualifying Q ON D.driverId = Q.driverId
+JOIN circuits C ON Q.raceId = (SELECT raceId FROM races WHERE year = 2008 AND circuitId = (SELECT circuitId FROM circuits WHERE name = 'Marina Bay Street Circuit'))
+WHERE Q.qualifyId = (SELECT MIN(qualifyId) FROM qualifying WHERE raceId = (SELECT raceId FROM races WHERE year = 2008 AND circuitId = (SELECT circuitId FROM circuits WHERE name = 'Marina Bay Street Circuit')) AND position = 1 AND q3 IS NOT NULL)",1,1,0,0,0,challenging
+1002,formula_1,moderate,0,error:no such column: R.name,ok,1266,79,stop,"SELECT 
+    D.forename, 
+    D.surname, 
+    D.nationality, 
+    R.name 
+FROM 
+    drivers D 
+JOIN 
+    results R ON D.driverId = R.driverId 
+WHERE 
+    D.dob = (SELECT MAX(dob) FROM drivers) 
+ORDER BY 
+    D.dob DESC 
+LIMIT 1;",1,1,0,0,0,moderate
+1006,formula_1,challenging,0,ok,ok,1239,17,stop,"SELECT MIN(milliseconds) AS fastest_time
+FROM lapTimes;",1,1,0,0,1,challenging
+1009,formula_1,simple,0,ok,ok,1246,72,stop,"SELECT 
+    p.time, 
+    d.forename, 
+    d.surname
+FROM 
+    pitStops p
+JOIN 
+    drivers d ON p.driverId = d.driverId
+WHERE 
+    p.raceId = (SELECT raceId FROM races WHERE year = 2011 AND name = 'Australian Grand Prix');",1,1,0,0,1,simple
+1010,formula_1,simple,0,ok,ok,1246,72,stop,"SELECT 
+    T1.time AS lap_record
+FROM 
+    results AS T1
+INNER JOIN 
+    drivers AS T2 ON T1.driverId = T2.driverId
+WHERE 
+    T2.forename = 'Lewis' AND T2.surname = 'Hamilton' AND T1.fastestLap = 1;",1,1,0,1,1,simple
+1011,formula_1,challenging,0,error:no such column: R.name,ok,1286,99,stop,"SELECT 
+    D.forename, 
+    D.surname, 
+    R.name, 
+    LT.time
+FROM 
+    drivers D
+JOIN 
+    results R ON D.driverId = R.driverId
+JOIN 
+    lapTimes LT ON R.raceId = LT.raceId AND D.driverId = LT.driverId
+WHERE 
+    LT.time = (SELECT MIN(time) FROM lapTimes)
+ORDER BY 
+    LT.time ASC
+LIMIT 20;",1,1,0,0,0,challenging
+1012,formula_1,simple,0,ok,ok,1244,131,stop,"SELECT 
+    r.position, 
+    c.name, 
+    c.location, 
+    c.country, 
+    c.lat, 
+    c.lng, 
+    c.alt
+FROM 
+    results r
+JOIN 
+    drivers d ON r.driverId = d.driverId
+JOIN 
+    races ra ON r.raceId = ra.raceId
+JOIN 
+    circuits c ON ra.circuitId = c.circuitId
+WHERE 
+    d.forename = 'Lewis' AND d.surname = 'Hamilton' AND r.fastestLap = 1
+ORDER BY 
+    r.fastestLap DESC;",1,1,0,0,1,simple
+1013,formula_1,simple,0,ok,ok,1241,55,stop,"SELECT MAX(milliseconds) AS lap_record
+FROM lapTimes
+JOIN circuits ON lapTimes.raceId = races.raceId
+JOIN races ON races.circuitId = circuits.circuitId
+WHERE circuits.name = 'Austrian Grand Prix';",1,1,0,0,0,simple
+1014,formula_1,challenging,0,ok,ok,1240,63,stop,"SELECT 
+    c.name, 
+    lt.time, 
+    lt.milliseconds
+FROM 
+    circuits c
+JOIN 
+    lapTimes lt ON c.circuitId = lt.raceId
+WHERE 
+    c.country = 'Italy'
+ORDER BY 
+    lt.milliseconds ASC;",1,1,0,1,1,challenging
+1016,formula_1,challenging,0,ok,ok,1269,116,stop,"SELECT 
+    T1.duration
+FROM 
+    pitStops T1
+JOIN 
+    results T2 ON T1.raceId = T2.raceId AND T1.driverId = T2.driverId
+JOIN 
+    circuits T3 ON T3.circuitId = T2.raceId
+WHERE 
+    T3.name = 'Austrian Grand Prix' AND T1.lap = (SELECT MAX(lap) FROM lapTimes WHERE raceId = T2.raceId AND driverId = T2.driverId);",1,1,0,0,0,challenging
+1017,formula_1,moderate,0,ok,ok,1263,64,stop,"SELECT 
+    c.lat, 
+    c.lng
+FROM 
+    circuits c
+JOIN 
+    results r ON c.circuitId = r.raceId
+WHERE 
+    r.fastestLap = 1 AND r.fastestLapTime = '1:29.488';",1,1,0,0,0,moderate
+1025,european_football_2,moderate,0,error:wrong number of arguments to function SUM(),ok,2064,74,stop,"SELECT T1.name 
+FROM League AS T1 
+JOIN Match AS T2 ON T1.id = T2.league_id 
+WHERE T2.season = '2015/2016' 
+GROUP BY T1.name 
+ORDER BY SUM(T2.home_team_goal, T2.away_team_goal) DESC 
+LIMIT 1;",1,1,1,0,0,moderate
+1028,european_football_2,challenging,0,ok,ok,2113,132,stop,"SELECT 
+  T1.team_long_name
+FROM 
+  Team AS T1
+JOIN 
+  Match AS T2 ON T1.team_api_id = T2.away_team_api_id
+JOIN 
+  League AS T3 ON T3.id = T2.league_id
+WHERE 
+  T3.name = 'Scotland Premier League'
+  AND T2.season = '2009/2010'
+  AND (T2.away_team_goal - T2.home_team_goal) > 0
+GROUP BY 
+  T2.away_team_api_id
+ORDER BY 
+  COUNT(*) DESC
+LIMIT 1;",1,1,0,1,1,challenging
+1029,european_football_2,moderate,0,ok,ok,2064,84,stop,"SELECT 
+    T1.team_long_name, 
+    MAX(T2.buildUpPlaySpeed) AS buildUpPlaySpeed
+FROM 
+    Team AS T1
+JOIN 
+    Team_Attributes AS T2 ON T1.team_api_id = T2.team_api_id
+GROUP BY 
+    T1.team_long_name
+ORDER BY 
+    buildUpPlaySpeed DESC
+LIMIT 4;",1,1,1,1,1,moderate
+1031,european_football_2,challenging,0,error:ambiguous column name: player_api_id,ok,2101,82,stop,"SELECT 
+  (strftime('%J', 'now') - strftime('%J', birthday)) AS age,
+  player_api_id,
+  player_name
+FROM 
+  Player_Attributes
+JOIN 
+  Player ON Player_Attributes.player_api_id = Player.player_api_id
+WHERE 
+  sprint_speed >= 97
+  AND YEAR(date) BETWEEN 2013 AND 2015;",1,1,1,1,0,challenging
+1036,european_football_2,challenging,0,ok,ok,2108,114,stop,"SELECT 
+  T1.team_long_name
+FROM 
+  Team AS T1
+JOIN 
+  Team_Attributes AS T2 ON T1.team_api_id = T2.team_api_id
+WHERE 
+  T2.team_fifa_api_id IS NOT NULL
+  AND T2.buildUpPlayPassing IS NOT NULL
+  AND T2.date LIKE '2012%'
+  AND T2.buildUpPlayPassing > (SELECT AVG(buildUpPlayPassing) FROM Team_Attributes WHERE buildUpPlayPassing IS NOT NULL);",1,1,0,1,1,challenging
+1037,european_football_2,challenging,0,error:no such function: YEAR,ok,2106,62,stop,"SELECT 
+    CAST(SUM(CASE WHEN preferred_foot = 'left' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(player_fifa_api_id) 
+FROM Player_Attributes
+WHERE YEAR(date) BETWEEN '1987' AND '1992';",1,1,0,0,1,challenging
+1040,european_football_2,moderate,0,ok,ok,2067,79,stop,"SELECT 
+  P.player_name, 
+  AVG(TA.heading_accuracy) AS avg_heading_accuracy
+FROM 
+  Player P
+JOIN 
+  Player_Attributes TA ON P.player_api_id = TA.player_api_id
+WHERE 
+  P.height > 180
+GROUP BY 
+  P.player_name
+ORDER BY 
+  avg_heading_accuracy DESC
+LIMIT 10;",1,1,0,0,0,moderate
+1041,european_football_2,challenging,0,ok,ok,2148,145,stop,"SELECT 
+  T1.team_long_name, 
+  T1.team_api_id, 
+  T2.buildUpPlayDribblingClass, 
+  T2.chanceCreationPassing
+FROM 
+  Team AS T1
+JOIN 
+  Team_Attributes AS T2 ON T1.team_api_id = T2.team_api_id
+WHERE 
+  T2.buildUpPlayDribblingClass = 'Normal' 
+  AND T2.date >= '2014-01-01 00:00:00' 
+  AND T2.date <= '2014-01-31 00:00:00'
+ORDER BY 
+  T2.chanceCreationPassing DESC;",1,1,0,1,0,challenging
+1042,european_football_2,challenging,1,ok,ok,2111,89,stop,"SELECT L.name 
+FROM League L
+JOIN Match M ON L.id = M.league_id
+WHERE M.season = '2009/2010'
+AND L.name IN (
+  SELECT L.name 
+  FROM League L
+  JOIN Match M ON L.id = M.league_id
+  GROUP BY L.name
+  HAVING AVG(M.home_team_goal) > AVG(M.away_team_goal)
+);",1,1,0,1,0,challenging
+1051,european_football_2,simple,0,ok,ok,2040,63,stop,"SELECT 
+  P.player_name, 
+  PA.potential
+FROM 
+  Player P
+JOIN 
+  Player_Attributes PA ON P.player_api_id = PA.player_api_id
+WHERE 
+  PA.potential = (SELECT MAX(potential) FROM Player_Attributes);",1,1,0,0,0,simple
+1053,european_football_2,moderate,1,ok,ok,2066,52,stop,"SELECT T1.team_short_name
+FROM Team AS T1
+JOIN Team_Attributes AS T2 ON T1.team_api_id = T2.team_api_id
+WHERE T2.chanceCreationPassingClass = 'Risky';",1,1,0,0,0,moderate
+1056,european_football_2,simple,1,ok,ok,2037,34,stop,"SELECT L.name 
+FROM League AS L 
+JOIN Country AS C ON L.country_id = C.id 
+WHERE C.name = 'Netherlands';",1,1,0,0,0,simple
+1057,european_football_2,moderate,1,ok,ok,2074,42,stop,"SELECT AVG(home_team_goal) 
+FROM Match 
+WHERE country_id = (SELECT id FROM Country WHERE name = 'Poland') 
+AND season = '2010/2011';",1,1,0,0,0,moderate
+1058,european_football_2,challenging,0,error:incomplete input,ok,2061,1024,length,"SELECT 
+  (SELECT MAX(height) FROM Player) AS max_height,
+  (SELECT MIN(height) FROM Player) AS min_height,
+  (SELECT AVG(finishing) 
+   FROM Player_Attributes 
+   WHERE player_api_id IN 
+     (SELECT home_player_1 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_2 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_3 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_4 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_5 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_6 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_7 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_8 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_9 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_10 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT home_player_11 FROM Match 
+      WHERE home_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_1 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_2 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_3 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_4 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_5 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_6 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_7 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_8 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_9 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_10 FROM Match 
+      WHERE away_team_api_id = 
+        (SELECT team_api_id FROM Team 
+         WHERE height = (SELECT MAX(height) FROM Player)))
+     OR player_api_id IN 
+     (SELECT away_player_",1,1,0,0,0,challenging
+1066,european_football_2,simple,1,ok,ok,2046,61,stop,"SELECT 
+    T2.buildUpPlayPassingClass
+FROM 
+    Team AS T1
+INNER JOIN 
+    Team_Attributes AS T2 ON T1.team_api_id = T2.team_api_id
+WHERE 
+    T1.team_short_name = 'CLB';",1,1,0,0,1,simple
+1071,european_football_2,challenging,1,ok,ok,2130,74,stop,"SELECT 
+  T.team_short_name
+FROM 
+  Team_Attributes TA
+JOIN 
+  Team T ON TA.team_api_id = T.team_api_id
+WHERE 
+  TA.buildUpPlaySpeed = 31
+  AND TA.buildUpPlayDribbling = 53
+  AND TA.buildUpPlayPassing = 32;",1,1,0,0,0,challenging
+1073,european_football_2,moderate,1,ok,ok,2083,61,stop,"SELECT COUNT(*) 
+FROM Match 
+WHERE league_id IN (
+  SELECT id 
+  FROM League 
+  WHERE name = 'Germany 1. Bundesliga'
+) 
+AND strftime('%Y-%m', date) BETWEEN '2008-08' AND '2008-10';",1,1,0,1,0,moderate
+1076,european_football_2,challenging,0,error:no such column: player_name,ok,2124,64,stop,"SELECT 
+    (SELECT AVG(ball_control) 
+     FROM Player_Attributes 
+     WHERE player_name = 'Abdou Diallo') - 
+    (SELECT AVG(ball_control) 
+     FROM Player_Attributes 
+     WHERE player_name = 'Aaron Appindangoye') AS difference",1,1,0,0,0,challenging
+1080,european_football_2,moderate,0,ok,ok,2075,29,stop,"SELECT COUNT(*) 
+FROM Player_Attributes 
+WHERE preferred_foot = 'left' AND attacking_work_rate = 'low';",1,1,0,1,1,moderate
+1084,european_football_2,challenging,0,ok,ok,2090,39,stop,"SELECT COUNT(DISTINCT player_api_id) 
+FROM Player_Attributes 
+WHERE strftime('%Y', date)<'1986' AND defensive_work_rate = 'high';",1,1,0,0,0,challenging
+1089,european_football_2,simple,1,ok,ok,2040,38,stop,"SELECT COUNT(*) 
+FROM Match 
+WHERE season = '2008/2009' AND country_id = (SELECT id FROM Country WHERE name = 'Belgium');",1,1,0,0,0,simple
+1090,european_football_2,simple,0,error:no such column: T2.long_passing,ok,2040,85,stop,"SELECT T2.long_passing 
+FROM Player_Attributes AS T1 
+INNER JOIN Player AS T2 
+ON T1.player_api_id = T2.player_api_id 
+WHERE T1.date = ( SELECT MAX(date) 
+                  FROM Player_Attributes 
+                  WHERE player_api_id IN ( SELECT player_api_id 
+                                          FROM Player 
+                                          ORDER BY birthday ASC 
+                                          LIMIT 1 ) );",1,1,0,0,0,simple
+1091,european_football_2,moderate,1,ok,ok,2069,52,stop,"SELECT COUNT(*) 
+FROM Match 
+WHERE SUBSTR(`date`, 1, 7) = '2009-04' 
+AND league_id IN (SELECT id FROM League WHERE name = 'Belgium Jupiler League');",1,1,0,0,0,moderate
+1094,european_football_2,challenging,0,error:no such column: player_name,ok,2091,121,stop,"SELECT 
+  (SELECT overall_rating FROM Player_Attributes WHERE player_name = 'Ariel Borysiuk') - 
+  (SELECT overall_rating FROM Player_Attributes WHERE player_name = 'Paulin Puel') AS difference,
+  ((SELECT overall_rating FROM Player_Attributes WHERE player_name = 'Ariel Borysiuk') - 
+  (SELECT overall_rating FROM Player_Attributes WHERE player_name = 'Paulin Puel')) * 100 / 
+  (SELECT overall_rating FROM Player_Attributes WHERE player_name = 'Paulin Puel') AS percentage",1,1,0,0,1,challenging
+1095,european_football_2,moderate,1,ok,ok,2063,48,stop,"SELECT AVG(TA.buildUpPlaySpeed) 
+FROM Team_Attributes TA 
+JOIN Team T ON TA.team_api_id = T.team_api_id 
+WHERE T.team_long_name = 'Heart of Midlothian';",1,1,0,0,1,moderate
+1106,european_football_2,moderate,0,error:no such column: T2.defensive_work_rate,ok,2073,73,stop,"SELECT T2.defensive_work_rate 
+FROM Player_Attributes AS T1 
+INNER JOIN Player AS T2 
+ON T1.player_api_id = T2.player_api_id 
+WHERE T2.player_name = 'Kevin Berigaud' 
+AND T1.date = '2013-02-22 00:00:00';",1,1,0,0,0,moderate
+1109,european_football_2,moderate,1,ok,ok,2077,77,stop,"SELECT 
+    TAA.buildUpPlayDribblingClass
+FROM 
+    Team_Attributes TAA
+JOIN 
+    Team T ON TAA.team_api_id = T.team_api_id
+WHERE 
+    T.team_short_name = 'LEI' AND 
+    TAA.date = '2015-09-10 00:00:00';",1,1,0,0,1,moderate
+1110,european_football_2,moderate,1,ok,ok,2072,60,stop,"SELECT ta.buildUpPlayPassingClass 
+FROM Team_Attributes ta 
+JOIN Team t ON ta.team_api_id = t.team_api_id 
+WHERE t.team_long_name = 'FC Lorient' 
+  AND ta.date LIKE '2010-02-22%';",1,1,0,0,0,moderate
+1112,european_football_2,moderate,0,ok,ok,2077,77,stop,"SELECT 
+    TAA.buildUpPlayPassingClass
+FROM 
+    Team_Attributes TAA
+INNER JOIN 
+    Team T ON TAA.team_api_id = T.team_api_id
+WHERE 
+    T.team_long_name = 'Hull City'
+    AND TAA.date = '2010-02-22 00:00:00';",1,1,0,0,1,moderate
+1113,european_football_2,moderate,1,ok,ok,2079,59,stop,"SELECT ta.defenceAggressionClass 
+FROM Team_Attributes ta 
+JOIN Team t ON ta.team_api_id = t.team_api_id 
+WHERE t.team_long_name = 'Hannover 96' 
+  AND ta.date LIKE '2015-09-%';",1,1,0,0,1,moderate
+1114,european_football_2,challenging,0,ok,ok,2112,77,stop,"SELECT AVG(T1.overall_rating) 
+FROM Player_Attributes AS T1 
+JOIN Player AS T2 ON T1.player_api_id = T2.player_api_id 
+WHERE T2.player_name = 'Marko Arnautovic' 
+  AND T1.date BETWEEN '2007-02-22' AND '2016-04-21';",1,1,0,0,0,challenging
+1115,european_football_2,challenging,0,ok,ok,2106,151,stop,"SELECT 
+    (SELECT overall_rating FROM Player_Attributes 
+     WHERE date = '2013/7/12' AND player_api_id = 
+     (SELECT player_api_id FROM Player WHERE player_name = 'Landon Donovan')) - 
+    (SELECT overall_rating FROM Player_Attributes 
+     WHERE date = '2013/7/12' AND player_api_id = 
+     (SELECT player_api_id FROM Player WHERE player_name = 'Jordan Bowery')) 
+    * 100 / 
+    (SELECT overall_rating FROM Player_Attributes 
+     WHERE date = '2013/7/12' AND player_api_id = 
+     (SELECT player_api_id FROM Player WHERE player_name = 'Landon Donovan'));",1,1,0,0,0,challenging
+1116,european_football_2,simple,0,error:no such column: PA.height,ok,2043,40,stop,"SELECT P.player_name
+FROM Player P
+JOIN Player_Attributes PA ON P.player_api_id = PA.player_api_id
+ORDER BY PA.height DESC
+LIMIT 1;",1,1,1,0,0,simple
+1121,european_football_2,moderate,0,ok,ok,2060,172,stop,"SELECT SUM(home_team_goal) 
+FROM Match 
+JOIN Player ON home_player_1 = Player.player_api_id 
+OR home_player_2 = Player.player_api_id 
+OR home_player_3 = Player.player_api_id 
+OR home_player_4 = Player.player_api_id 
+OR home_player_5 = Player.player_api_id 
+OR home_player_6 = Player.player_api_id 
+OR home_player_7 = Player.player_api_id 
+OR home_player_8 = Player.player_api_id 
+OR home_player_9 = Player.player_api_id 
+OR home_player_10 = Player.player_api_id 
+OR home_player_11 = Player.player_api_id 
+WHERE SUBSTR(datetime(CURRENT_TIMESTAMP,'localtime'), 1, 10) - SUBSTR(Player.birthday, 1, 10) < 31;",1,1,1,0,1,moderate
+1126,european_football_2,simple,0,error:no such column: P.team_api_id,ok,2037,122,stop,"SELECT 
+  P.player_name
+FROM 
+  Player P
+JOIN 
+  Player_Attributes PA ON P.player_api_id = PA.player_api_id
+JOIN 
+  Team T ON P.team_api_id = T.team_api_id
+JOIN 
+  Team_Attributes TA ON T.team_api_id = TA.team_api_id
+JOIN 
+  Match M ON T.team_api_id = M.home_team_api_id OR T.team_api_id = M.away_team_api_id
+JOIN 
+  Country C ON M.country_id = C.id
+WHERE 
+  C.name = 'Belgium';",1,1,1,1,1,simple
+1127,european_football_2,moderate,0,error:no such column: PA.team_api_id,ok,2045,83,stop,"SELECT 
+  P.player_name, 
+  C.name AS country_name
+FROM 
+  Player_Attributes PA
+JOIN 
+  Player P ON PA.player_api_id = P.player_api_id
+JOIN 
+  Team T ON PA.team_api_id = T.team_api_id
+JOIN 
+  Country C ON T.country_id = C.id
+WHERE 
+  PA.vision >= 90;",1,1,0,0,0,moderate
+1130,european_football_2,moderate,1,ok,ok,2057,51,stop,"SELECT T1.team_short_name
+FROM Team AS T1
+JOIN Team_Attributes AS T2 ON T1.team_api_id = T2.team_api_id
+WHERE T2.chanceCreationPassingClass = 'Safe';",1,1,0,0,0,moderate
+1131,european_football_2,simple,0,error:no such column: P.team_api_id,timeout,2035,79,stop,"SELECT AVG(P.height) 
+FROM Player P 
+JOIN Player_Attributes PA ON P.player_api_id = PA.player_api_id 
+JOIN Team T ON P.team_api_id = T.team_api_id 
+JOIN Team_Attributes TA ON T.team_api_id = TA.team_api_id 
+JOIN Country C ON T.country_id = C.id 
+WHERE C.name = 'Italy';",1,1,1,1,1,simple
+1137,european_football_2,simple,0,ok,ok,2050,89,stop,"SELECT CAST(SUM(CASE WHEN T1.strength > 80 AND T1.stamina > 80 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage
+FROM Player_Attributes T1
+JOIN Player T2 ON T1.player_api_id = T2.player_api_id
+WHERE T1.date = (SELECT MAX(date) FROM Player_Attributes);",1,1,0,0,0,simple
+1138,european_football_2,simple,1,ok,ok,2030,37,stop,"SELECT C.name 
+FROM Country C 
+JOIN League L ON C.id = L.country_id 
+WHERE L.name = 'Poland Ekstraklasa';",1,1,0,0,0,simple
+1139,european_football_2,challenging,0,ok,ok,2108,67,stop,"SELECT 
+  home_team_goal AS 'home_team_score',
+  away_team_goal AS 'away_team_score'
+FROM 
+  Match
+WHERE 
+  date = '2008-09-24%' AND 
+  league_id IN (SELECT id FROM League WHERE name = 'Belgium Jupiler League');",1,1,0,0,0,challenging
+1141,european_football_2,moderate,1,ok,ok,2068,116,stop,"SELECT 
+    CASE 
+        WHEN T1.buildUpPlaySpeedClass = 'Slow' THEN 'Slow'
+        WHEN T1.buildUpPlaySpeedClass = 'Balanced' THEN 'Balanced'
+        WHEN T1.buildUpPlaySpeedClass = 'Fast' THEN 'Fast'
+    END AS speed_class
+FROM 
+    Team_Attributes T1
+JOIN 
+    Team T2 ON T1.team_api_id = T2.team_api_id
+WHERE 
+    T2.team_long_name = 'KSV Cercle Brugge';",1,1,0,0,0,moderate
+1142,european_football_2,simple,0,ok,ok,2055,40,stop,"SELECT COUNT(*) 
+FROM Match 
+WHERE season = '2015/2016' 
+AND league_id IN (SELECT id FROM League WHERE name = 'Italian Serie A');",1,1,0,1,0,simple
+1146,european_football_2,moderate,0,ok,ok,2057,64,stop,"SELECT T1.team_long_name 
+FROM Team AS T1 
+JOIN Match AS T2 ON T1.team_api_id = T2.away_team_api_id 
+GROUP BY T2.away_team_api_id 
+ORDER BY SUM(T2.away_team_goal) DESC 
+LIMIT 1;",1,1,0,0,0,moderate
+1147,european_football_2,simple,1,ok,ok,2036,48,stop,"SELECT P.player_name 
+FROM Player_Attributes PA 
+JOIN Player P ON PA.player_api_id = P.player_api_id 
+WHERE PA.overall_rating = ( SELECT MAX(overall_rating) FROM Player_Attributes );",1,1,0,1,1,simple
+1148,european_football_2,moderate,0,ok,ok,2061,80,stop,"SELECT 
+    CAST(SUM(CASE WHEN T1.height < 180 AND T2.overall_rating > 70 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.id) AS percentage
+FROM 
+    Player T1
+JOIN 
+    Player_Attributes T2 ON T1.player_api_id = T2.player_api_id",1,1,0,1,0,moderate
+1149,thrombosis_prediction,moderate,0,ok,ok,720,110,stop,"SELECT 
+    CAST(SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) - 
+    CAST(SUM(CASE WHEN Admission = '-' THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    SUM(CASE WHEN Admission = '-' THEN 1 ELSE 0 END) AS Deviation
+FROM 
+    Patient
+WHERE 
+    SEX = 'M';",1,1,0,0,0,moderate
+1151,thrombosis_prediction,moderate,1,ok,ok,708,65,stop,"SELECT 
+    CAST(SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(ID) AS Percentage
+FROM 
+    Patient
+WHERE 
+    Birthday BETWEEN '1930-01-01' AND '1940-12-31';",1,1,0,0,0,moderate
+1152,thrombosis_prediction,moderate,0,ok,ok,729,63,stop,"SELECT 
+    CAST(SUM(CASE WHEN Admission = '+' THEN 1 ELSE 0 END) AS REAL) / 
+    SUM(CASE WHEN Admission = '-' THEN 1 ELSE 0 END) AS Ratio
+FROM 
+    Patient
+WHERE 
+    Diagnosis = 'SLE';",1,1,0,1,1,moderate
+1156,thrombosis_prediction,moderate,0,error:no such column: age,ok,684,38,stop,"SELECT P.ID, age 
+FROM Patient P 
+JOIN Examination E ON P.ID = E.ID 
+WHERE E.RVVT = '+' 
+ORDER BY P.ID;",1,1,0,0,1,moderate
+1157,thrombosis_prediction,simple,0,ok,ok,686,53,stop,"SELECT 
+    P.ID, 
+    P.SEX, 
+    E.Diagnosis
+FROM 
+    Patient P
+JOIN 
+    Examination E ON P.ID = E.ID
+WHERE 
+    E.Thrombosis = 2;",1,1,0,0,0,simple
+1159,thrombosis_prediction,simple,1,ok,ok,683,47,stop,"SELECT P.ID, P.SEX, P.Diagnosis
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE L.Date IS NOT NULL AND L.ALB < 3.5;",1,1,0,0,0,simple
+1161,thrombosis_prediction,challenging,0,error:no such function: YEAR,ok,721,96,stop,"SELECT AVG(T1.`aCL IgG`) 
+FROM Examination T1 
+JOIN Patient T2 ON T1.ID = T2.ID 
+WHERE T2.`First Date` IS NOT NULL AND T2.`First Date` != '' AND SUBSTR(T2.`First Date`, 1, 1) = '+' AND SUBSTR(YEAR(CURRENT_TIMESTAMP) - YEAR(T2.Birthday), 1, 1) >= '50';",1,1,1,1,1,challenging
+1164,thrombosis_prediction,moderate,1,ok,ok,694,65,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Patient T2 ON T1.ID = T2.ID 
+WHERE T1.`Examination Date` LIKE '%1997%' AND T1.Thrombosis = 1 AND T2.SEX = 'F';",1,1,0,0,0,moderate
+1166,thrombosis_prediction,simple,0,ok,ok,689,62,stop,"SELECT T1.Symptoms, T1.Diagnosis
+FROM Examination AS T1
+JOIN Patient AS T2 ON T1.ID = T2.ID
+WHERE T2.Birthday = (SELECT MIN(Birthday) FROM Patient)
+AND T1.Symptoms IS NOT NULL;",1,1,0,0,0,simple
+1168,thrombosis_prediction,challenging,0,error:no such function: year,ok,726,70,stop,"SELECT 
+    L.Date, 
+    (SUBTRACT(year(L.Date), year(P.Birthday))) AS Age
+FROM 
+    Patient P
+JOIN 
+    Laboratory L ON P.ID = L.ID
+WHERE 
+    P.Diagnosis = 'SJS'
+ORDER BY 
+    P.Birthday DESC
+LIMIT 1;",1,1,1,0,1,challenging
+1169,thrombosis_prediction,challenging,1,ok,ok,746,120,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.SEX = 'M' THEN 1 ELSE 0 END) AS REAL) / 
+    SUM(CASE WHEN T2.SEX = 'F' THEN 1 ELSE 0 END) AS Ratio
+FROM 
+    Laboratory AS T1
+INNER JOIN 
+    Patient AS T2 ON T1.ID = T2.ID
+WHERE 
+    T1.UA <= CASE 
+        WHEN T2.SEX = 'M' THEN 8.0 
+        ELSE 6.5 
+    END;",1,1,0,0,0,challenging
+1171,thrombosis_prediction,challenging,0,error:no such function: YEAR,ok,707,77,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Patient T2 ON T1.ID = T2.ID 
+WHERE T2.ID IS NOT NULL AND T2.ID != 0 AND YEAR(T1.`Examination Date`) BETWEEN '1990' AND '1993' AND YEAR(T2.Birthday) < 18;",1,1,0,0,0,challenging
+1172,thrombosis_prediction,simple,1,ok,ok,691,58,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 ON T1.ID = T2.ID 
+WHERE T1.SEX = 'M' AND T2.`T-BIL` >= 2.0;",1,1,0,0,0,simple
+1173,thrombosis_prediction,challenging,0,error:no such column: ExaminationDate,ok,734,72,stop,"SELECT T1.Diagnosis
+FROM (
+  SELECT Diagnosis, COUNT(Diagnosis) AS Count
+  FROM Examination
+  WHERE ExaminationDate BETWEEN '1985-01-01' AND '1995-12-31'
+  GROUP BY Diagnosis
+) AS T1
+ORDER BY T1.Count DESC
+LIMIT 1;",1,1,1,1,1,challenging
+1174,thrombosis_prediction,moderate,0,ok,ok,720,73,stop,"SELECT AVG(SUBSTR('1999', STRFTIME('%Y', L.Date)) - STRFTIME('%Y', P.Birthday)) AS AverageAge
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE L.Date BETWEEN '1991-10-01' AND '1991-10-30';",1,1,0,0,0,moderate
+1176,thrombosis_prediction,simple,1,ok,ok,703,44,stop,"SELECT T1.`ANA` 
+FROM Examination AS T1 
+WHERE T1.ID = 3605340 AND T1.`Examination Date` = '1996-12-02';",1,1,0,0,0,simple
+1179,thrombosis_prediction,moderate,0,error:no such column: L.aCL IgM,ok,747,97,stop,"SELECT 
+    L.`aCL IgM` 
+FROM 
+    Examination E 
+INNER JOIN 
+    Laboratory L ON E.ID = L.ID AND E.`Examination Date` = L.Date 
+INNER JOIN 
+    Patient P ON E.ID = P.ID 
+WHERE 
+    P.Description = '1994-02-19' AND E.`Examination Date` = '1993/11/12' AND P.Diagnosis = 'SLE';",1,1,0,0,0,moderate
+1181,thrombosis_prediction,moderate,1,ok,ok,733,82,stop,"SELECT 
+    SUBSTR('1991-10-21', 1, 4) - SUBSTR(P.Birthday, 1, 4) AS Age
+FROM 
+    Patient P
+JOIN 
+    Laboratory L ON P.ID = L.ID
+WHERE 
+    L.Date = '1991-10-21' AND L.UA = '8.4';",1,1,0,0,1,moderate
+1183,thrombosis_prediction,challenging,0,ok,ok,724,59,stop,"SELECT T1.Description 
+FROM Patient AS T1 
+INNER JOIN Examination AS T2 
+ON T1.ID = T2.ID 
+WHERE T2.`Examination Date` = '1997-01-27' AND T2.Diagnosis = 'SLE';",1,1,0,0,1,challenging
+1185,thrombosis_prediction,challenging,0,error:no such column: Birthday,ok,761,84,stop,"SELECT 
+    SUM(CASE WHEN Birthday = '1959-02-18' AND Date LIKE '1981-11-%' THEN `T-CHO` END) - 
+    SUM(CASE WHEN Birthday = '1959-02-18' AND Date LIKE '1981-12-%' THEN `T-CHO` END) AS Decrease_Rate
+FROM Laboratory;",1,1,0,0,0,challenging
+1189,thrombosis_prediction,challenging,0,ok,ok,755,81,stop,"SELECT COUNT(DISTINCT T1.ID)
+FROM Examination T1
+JOIN Laboratory T2 ON T1.ID = T2.ID
+WHERE T1.Thrombosis = 2
+AND T1.`ANA Pattern` = 'S'
+AND T1.`aCL IgM` * 1.2 = (SELECT AVG(`aCL IgM`) FROM Examination);",1,1,1,1,0,challenging
+1190,thrombosis_prediction,challenging,0,ok,ok,748,105,stop,"SELECT CAST(SUM(CASE WHEN T2.`U-PRO` > 0 AND T2.`U-PRO` < 30 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.ID) 
+FROM Patient T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T2.`U-PRO` > 0 AND T2.`U-PRO` < 30 AND T2.UA <= 6.5;",1,1,0,1,1,challenging
+1191,thrombosis_prediction,challenging,0,"error:near ""WHERE"": syntax error",ok,748,176,stop,"SELECT 
+    CAST(SUM(CASE WHEN T1.DIAGNOSIS = 'BEHCET' THEN 1 ELSE 0 END) 
+    WHERE YEAR(T1.`First Date`) = '1981') AS Total_BEHCET,
+    COUNT(CASE WHEN YEAR(T1.`First Date`) = '1981' THEN 1 END) AS Total_Patients,
+    CAST(SUM(CASE WHEN T1.DIAGNOSIS = 'BEHCET' THEN 1 ELSE 0 END) 
+    WHERE YEAR(T1.`First Date`) = '1981') * 100 / 
+    COUNT(CASE WHEN YEAR(T1.`First Date`) = '1981' THEN 1 END) AS Percentage_BEHCET
+FROM Patient T1
+WHERE T1.SEX = 'M';",1,1,0,1,0,challenging
+1192,thrombosis_prediction,challenging,0,error:no such column: L.T_BIL,ok,728,61,stop,"SELECT P.ID, P.Description, L.Date, L.T_BIL
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE P.Admission = '-' AND L.Date LIKE '1991-10%' AND L.T_BIL < 2.0;",1,1,0,1,0,challenging
+1194,thrombosis_prediction,challenging,0,ok,ok,738,87,stop,"SELECT T2.SEX
+FROM Examination AS T1
+JOIN Patient AS T2 ON T1.ID = T2.ID
+JOIN Laboratory AS T3 ON T1.ID = T3.ID
+WHERE T1.Diagnosis = 'PSS'
+AND T3.`CRP` = 'de 2+'
+AND T3.CRE = 1
+AND T3.LDH = 123;",1,1,0,1,0,challenging
+1200,thrombosis_prediction,moderate,0,ok,ok,718,93,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.Diagnosis LIKE '%SLE%' THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    SUM(CASE WHEN T2.Diagnosis LIKE '%ITP%' THEN 1 ELSE 0 END) AS proportion
+FROM Examination T1
+JOIN Patient T2 ON T1.ID = T2.ID
+WHERE T1.Thrombosis = 1;",1,1,0,0,1,moderate
+1201,thrombosis_prediction,moderate,0,error:no such column: T2.SEX,ok,717,80,stop,"SELECT CAST(SUM(CASE WHEN T2.SEX = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.ID) 
+FROM Patient T1 
+JOIN Examination T2 ON T1.ID = T2.ID 
+WHERE YEAR(T1.Birthday) = '1980' AND T2.Diagnosis = 'RA';",1,1,0,1,0,moderate
+1202,thrombosis_prediction,challenging,1,ok,ok,730,87,stop,"SELECT COUNT(DISTINCT T1.ID)
+FROM Patient AS T1
+JOIN Examination AS T2 ON T1.ID = T2.ID
+WHERE T1.SEX = 'M'
+AND T2.`Examination Date` BETWEEN '1995-01-01' AND '1997-12-31'
+AND T2.Diagnosis = 'Behcet'
+AND T1.Admission = '-';",1,1,0,0,0,challenging
+1204,thrombosis_prediction,simple,0,error:no such column: First Date,ok,680,38,stop,"SELECT 
+    DATEDIFF(`Examination Date`, `First Date`) AS TimeDiff
+FROM 
+    Examination
+WHERE 
+    ID = 821298;",1,1,1,1,1,simple
+1205,thrombosis_prediction,moderate,0,error:no such column: T2.SEX,ok,695,102,stop,"SELECT 
+    CASE 
+        WHEN T2.SEX = 'M' AND T2.UA > 8.0 THEN 1
+        WHEN T2.SEX = 'F' AND T2.UA > 6.5 THEN 1
+        ELSE 0
+    END AS UA_Normal
+FROM 
+    Patient T1
+JOIN 
+    Laboratory T2 ON T1.ID = T2.ID
+WHERE 
+    T1.ID = 57266;",1,1,0,1,0,moderate
+1207,thrombosis_prediction,moderate,0,ok,ok,725,48,stop,"SELECT P.ID, P.SEX, P.Birthday
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE L.Date LIKE '1994-%' AND L.GOT < 60;",1,1,1,1,0,moderate
+1208,thrombosis_prediction,moderate,1,ok,ok,718,39,stop,"SELECT P.ID 
+FROM Patient P 
+JOIN Laboratory L ON P.ID = L.ID 
+WHERE P.SEX = 'M' AND L.GPT >= 60;",1,1,0,0,0,moderate
+1209,thrombosis_prediction,moderate,0,ok,ok,709,44,stop,"SELECT P.Diagnosis, P.`First Date`
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE L.GPT > 60
+ORDER BY P.Birthday ASC;",1,1,0,1,0,moderate
+1212,thrombosis_prediction,moderate,0,error:no such column: T2.ADP,ok,703,76,stop,"SELECT 
+    CASE 
+        WHEN T2.ADP = '+' THEN 'Inpatient'
+        ELSE 'Outpatient'
+    END AS Admission_Type
+FROM 
+    Examination T1
+JOIN 
+    Patient T2 ON T1.ID = T2.ID
+WHERE 
+    T1.ID IN (SELECT ID FROM Laboratory WHERE ALP < 300)",1,1,0,0,0,moderate
+1214,thrombosis_prediction,simple,1,ok,ok,690,41,stop,"SELECT P.ID, P.SEX, P.Birthday
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE L.TP < 6.0;",1,1,1,0,0,simple
+1215,thrombosis_prediction,moderate,0,error:no such function: SUBTRACT,ok,715,43,stop,"SELECT 
+    SUBTRACT(TP, 8.5) AS TP_deviation
+FROM 
+    Laboratory
+WHERE 
+    TP > 8.5 AND SEX = 'F';",1,1,1,0,0,moderate
+1221,thrombosis_prediction,simple,0,ok,ok,683,58,stop,"SELECT P.ID, P.SEX, P.Birthday
+FROM Patient P
+JOIN Examination E ON P.ID = E.ID
+JOIN Laboratory L ON P.ID = L.ID
+WHERE E.Diagnosis = 'RA' AND L.`UN` < 30;",1,1,0,0,0,simple
+1222,thrombosis_prediction,simple,1,ok,ok,687,55,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 ON T1.ID = T2.ID 
+WHERE T1.SEX = 'M' AND T2.CRE >= 1.5;",1,1,1,1,1,simple
+1223,thrombosis_prediction,challenging,1,ok,ok,726,102,stop,"SELECT 
+    CASE 
+        WHEN SUM(CASE WHEN T1.SEX = 'M' THEN 1 ELSE 0 END) > SUM(CASE WHEN T1.SEX = 'F' THEN 1 ELSE 0 END) THEN 'True'
+        ELSE 'False'
+    END AS result
+FROM 
+    Patient T1
+JOIN 
+    Laboratory T2 ON T1.ID = T2.ID
+WHERE 
+    T2.CRE >= 1.5;",1,1,0,1,0,challenging
+1229,thrombosis_prediction,moderate,0,ok,ok,718,90,stop,"SELECT COUNT(DISTINCT ID) 
+FROM Patient 
+WHERE ID IN (
+    SELECT ID 
+    FROM Laboratory 
+    WHERE TG >= 200 
+    AND ID IN (
+        SELECT ID 
+        FROM Patient 
+        WHERE SUBSTR(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', Birthday) AS INTEGER), 1, 1) > 50
+    )
+);",1,1,0,1,0,moderate
+1230,thrombosis_prediction,simple,1,ok,ok,685,47,stop,"SELECT DISTINCT T1.ID
+FROM Patient AS T1
+JOIN Laboratory AS T2 ON T1.ID = T2.ID
+WHERE T1.Admission = '-' AND T2.CPK < 250;",1,1,0,0,0,simple
+1231,thrombosis_prediction,challenging,0,error:ambiguous column name: ID,ok,728,56,stop,"SELECT COUNT(DISTINCT ID)
+FROM Patient
+JOIN Laboratory ON Patient.ID = Laboratory.ID
+WHERE 
+    YEAR(Birthday) BETWEEN '1936' AND '1956'
+    AND SEX = 'M'
+    AND CPK >= 250;",1,1,0,0,0,challenging
+1232,thrombosis_prediction,challenging,0,error:no such column: age,ok,726,86,stop,"SELECT 
+    P.ID, 
+    P.SEX, 
+    age
+FROM 
+    Patient P
+JOIN 
+    Examination E ON P.ID = E.ID
+JOIN 
+    Laboratory L ON P.ID = L.ID
+WHERE 
+    E.ID IS NOT NULL AND L.ID IS NOT NULL
+AND 
+    L.GLU >= 180 AND L.`T-CHO` < 250;",1,1,0,0,0,challenging
+1236,thrombosis_prediction,challenging,0,ok,ok,750,141,stop,"SELECT 
+    P.ID, 
+    P.SEX, 
+    P.Birthday, 
+    P.`First Date`, 
+    P.Admission, 
+    L.RBC, 
+    L.Date
+FROM 
+    Patient P
+JOIN 
+    Laboratory L ON P.ID = L.ID
+WHERE 
+    P.SEX = 'F' 
+    AND SUBSTR(CAST(strftime('%Y', 'now') AS TEXT), 1, 4) - SUBSTR(CAST(P.Birthday AS TEXT), 1, 4) >= 50 
+    AND (L.RBC <= 3.5 OR L.RBC >= 6.0);",1,1,0,0,0,challenging
+1238,thrombosis_prediction,moderate,0,error:no such column: E2.HGB,ok,712,90,stop,"SELECT P.ID, P.SEX
+FROM Patient P
+JOIN Examination E ON P.ID = E.ID
+WHERE P.Diagnosis = 'SLE'
+AND P.Birthday = (SELECT MAX(Birthday) FROM Patient P2 JOIN Examination E2 ON P2.ID = E2.ID WHERE P2.Diagnosis = 'SLE' AND 10 < E2.HGB AND E2.HGB < 17);",1,1,0,0,0,moderate
+1239,thrombosis_prediction,challenging,0,error:no such column: age,ok,713,83,stop,"SELECT 
+    P.ID, 
+    age
+FROM 
+    Patient P
+JOIN 
+    Laboratory L ON P.ID = L.ID
+WHERE 
+    L.ID IN (
+        SELECT 
+            ID
+        FROM 
+            Laboratory
+        GROUP BY 
+            ID
+        HAVING 
+            COUNT(ID) > 2
+    )
+AND 
+    L.HCT >= 52",1,1,0,0,0,challenging
+1241,thrombosis_prediction,challenging,0,ok,ok,746,73,stop,"SELECT 
+    SUM(CASE WHEN PLT < 100 THEN 1 ELSE 0 END) AS LowerThanNormal,
+    SUM(CASE WHEN PLT > 400 THEN 1 ELSE 0 END) AS HigherThanNormal
+FROM 
+    Laboratory
+WHERE 
+    PLT <= 100 OR PLT >= 400;",1,1,0,1,1,challenging
+1242,thrombosis_prediction,challenging,0,error:no such function: YEAR,ok,718,75,stop,"SELECT DISTINCT P.ID
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE YEAR(L.Date) = '1984'
+AND SUBSTR(year(current_timestamp), 1, 4) - SUBSTR(P.Birthday, 1, 4) < 50
+AND L.PLT BETWEEN 100 AND 400;",1,1,0,0,0,challenging
+1243,thrombosis_prediction,challenging,0,ok,ok,748,117,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.SEX = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    SUM(CASE WHEN T2.SEX = 'F' THEN 1 ELSE 0 END) AS Percentage
+FROM 
+    Examination T1
+JOIN 
+    Patient T2 ON T1.ID = T2.ID
+WHERE 
+    SUBSTR(T2.Birthday, 1, 4) < SUBSTR(CURRENT_TIMESTAMP, 1, 4) - 55;",1,1,0,0,1,challenging
+1244,thrombosis_prediction,moderate,0,ok,ok,712,66,stop,"SELECT P.ID, P.Description, P.Diagnosis, L.Date, L.PT
+FROM Patient P
+JOIN Laboratory L ON P.ID = L.ID
+WHERE L.Date IS NOT NULL AND P.`First Date` > '1992-01-01' AND L.PT < 14;",1,1,0,1,1,moderate
+1245,thrombosis_prediction,moderate,0,error:no such column: Examination_Date,ok,719,32,stop,"SELECT COUNT(*) 
+FROM Examination 
+WHERE Examination_Date > '1997-01-01' AND APTT > 45;",1,1,0,0,0,moderate
+1246,thrombosis_prediction,moderate,1,ok,ok,707,53,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T2.APTT > 45 AND T1.Thrombosis = 0;",1,1,0,0,0,moderate
+1247,thrombosis_prediction,challenging,1,ok,ok,726,82,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 ON T1.ID = T2.ID 
+WHERE T1.SEX = 'M' AND T2.WBC > 3.5 AND T2.WBC < 9.0 AND (T2.FG <= 150 OR T2.FG >= 450);",1,1,0,0,1,challenging
+1250,thrombosis_prediction,moderate,0,ok,ok,696,55,stop,"SELECT T1.ID
+FROM Patient AS T1
+JOIN Laboratory AS T2
+ON T1.ID = T2.ID
+WHERE T2.`U-PRO` BETWEEN 0 AND 30 AND T1.Diagnosis = 'SLE';",1,1,1,0,1,moderate
+1252,thrombosis_prediction,moderate,0,error:no such column: T2.IDG,ok,688,62,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 ON T1.ID = T2.ID 
+WHERE T2.IDG > 900 AND T2.IDG < 2000 AND T1.Symptoms IS NOT NULL;",1,1,0,0,0,moderate
+1254,thrombosis_prediction,moderate,0,error:no such function: YEAR,ok,708,68,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 ON T1.ID = T2.ID 
+WHERE T2.`IGA` > 80 AND T2.`IGA` < 500 AND YEAR(T1.`First Date`) >= 1990;",1,1,0,0,1,moderate
+1255,thrombosis_prediction,moderate,1,ok,ok,693,71,stop,"SELECT T2.Diagnosis
+FROM Laboratory AS T1
+JOIN Patient AS T2 ON T1.ID = T2.ID
+WHERE T1.IGM <= 40 OR T1.IGM >= 400
+GROUP BY T2.Diagnosis
+ORDER BY COUNT(T2.Diagnosis) DESC
+LIMIT 1;",1,1,0,0,0,moderate
+1257,thrombosis_prediction,challenging,0,error:no such function: SUBTRACT,ok,700,52,stop,"SELECT COUNT(*) 
+FROM Patient 
+WHERE ID IN (
+    SELECT ID 
+    FROM Laboratory 
+    WHERE CRE >= 1.5 
+    AND SUBTRACT((YEAR(CURDATE()), YEAR(Birthday))) < 70
+);",1,1,0,0,0,challenging
+1266,thrombosis_prediction,moderate,0,ok,ok,701,54,stop,"SELECT T1.Birthday
+FROM Patient AS T1
+JOIN Laboratory AS T2
+ON T1.ID = T2.ID
+WHERE T2.RNP NOT IN('-', '+-')
+ORDER BY T1.Birthday
+LIMIT 1;",1,1,1,0,1,moderate
+1270,thrombosis_prediction,challenging,0,error:ambiguous column name: ID,ok,711,45,stop,"SELECT COUNT(DISTINCT ID)
+FROM Examination
+JOIN Patient ON Examination.ID = Patient.ID
+WHERE SC170 IN ('negative', '0') AND Sex = 'F' AND Symptoms IS NULL;",1,1,0,1,0,challenging
+1272,thrombosis_prediction,moderate,0,error:no such column: T2.SSA,ok,697,69,stop,"SELECT T1.ID
+FROM Patient AS T1
+JOIN Examination AS T2 ON T1.ID = T2.ID
+WHERE T2.`ANA Pattern` = 'anti-SSA' AND T2.SSA NOT IN('negative', '0')
+ORDER BY T1.`First Date`
+LIMIT 1;",1,1,0,0,0,moderate
+1275,thrombosis_prediction,moderate,0,ok,ok,722,76,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Examination AS T2 ON T1.ID = T2.ID 
+WHERE T2.`ANA Pattern` IN ('-', '+-') 
+  AND T2.`aCL IgA` IN ('-', '+-') 
+  AND T1.SEX = 'M';",1,1,0,1,0,moderate
+1279,thrombosis_prediction,moderate,0,error:no such function: DIVIDE,ok,733,58,stop,"SELECT 
+    MULTIPLY(DIVIDE(COUNT(CASE WHEN GOT >= 60 AND Diagnosis = 'SLE' THEN ID END), COUNT(CASE WHEN GOT >= 60 THEN ID END)), 1.0) AS percentage
+FROM 
+    Laboratory;",1,1,0,0,1,moderate
+1281,thrombosis_prediction,moderate,0,ok,ok,706,34,stop,"SELECT MIN(Birthday) 
+FROM Patient 
+WHERE ID IN (
+    SELECT ID 
+    FROM Laboratory 
+    WHERE GOT >= 60
+);",1,1,0,0,0,moderate
+1284,thrombosis_prediction,moderate,0,ok,ok,701,55,stop,"SELECT MIN(T1.`First Date`)
+FROM Patient AS T1
+JOIN Laboratory AS T2
+ON T1.ID = T2.ID
+WHERE T2.LDH < 500
+ORDER BY T2.LDH DESC
+LIMIT 1;",1,1,0,0,1,moderate
+1285,thrombosis_prediction,moderate,0,ok,ok,697,78,stop,"SELECT 
+    L.Date, 
+    L.LDH
+FROM 
+    Laboratory L
+JOIN 
+    Examination E ON L.ID = E.ID
+JOIN 
+    Patient P ON L.ID = P.ID
+WHERE 
+    L.ID = (SELECT ID FROM Patient ORDER BY `First Date` DESC LIMIT 1)
+    AND L.LDH >= 500;",1,1,0,0,0,moderate
+1287,thrombosis_prediction,moderate,0,error:no such column: ALP,ok,694,23,stop,"SELECT COUNT(*) 
+FROM Patient 
+WHERE Admission = '-' AND ALP < 300;",1,1,0,0,1,moderate
+1288,thrombosis_prediction,simple,1,ok,ok,673,43,stop,"SELECT T1.Diagnosis 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 
+ON T1.ID = T2.ID 
+WHERE T2.TP < 6.0;",1,1,0,0,0,simple
+1291,thrombosis_prediction,moderate,0,ok,ok,706,80,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Patient AS T1 
+JOIN Laboratory AS T2 ON T1.ID = T2.ID 
+WHERE T1.SEX = 'M' AND T2.ALB > 3.5 AND T2.ALB < 5.5 AND T2.TP BETWEEN 6.0 AND 8.5;",1,1,0,0,0,moderate
+1292,thrombosis_prediction,challenging,0,error:no such column: aCL_IgG,ok,724,64,stop,"SELECT 
+    aCL_IgG, 
+    aCL_IgM, 
+    aCL_IgA
+FROM 
+    Examination
+WHERE 
+    Sex = 'F' AND 
+    UA > 6.50
+ORDER BY 
+    UA DESC
+LIMIT 1;",1,1,1,1,1,challenging
+1293,thrombosis_prediction,moderate,0,error:no such column: T2.CRE,ok,691,44,stop,"SELECT MAX(T1.ANA) 
+FROM Examination AS T1 
+JOIN Patient AS T2 ON T1.ID = T2.ID 
+WHERE T2.CRE < 1.5;",1,1,0,1,1,moderate
+1295,thrombosis_prediction,challenging,0,ok,ok,718,58,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T2.`T-BIL` >= 2.0 AND T1.`ANA Pattern` LIKE '%P%';",1,1,0,0,0,challenging
+1296,thrombosis_prediction,moderate,0,ok,ok,704,63,stop,"SELECT T1.ANA
+FROM Examination AS T1
+JOIN Laboratory AS T2
+ON T1.ID = T2.ID
+WHERE T2.`T-BIL` = (SELECT MAX(`T-BIL`) FROM Laboratory WHERE `T-BIL` < 2.0);",1,1,0,0,1,moderate
+1297,thrombosis_prediction,moderate,0,ok,ok,702,51,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T2.`T-CHO` >= 250 AND T1.KCT = '-';",1,1,0,0,0,moderate
+1298,thrombosis_prediction,moderate,1,ok,ok,709,55,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T2.`T-CHO` < 250 AND T1.`ANA Pattern` = 'P';",1,1,0,0,1,moderate
+1300,thrombosis_prediction,moderate,1,ok,ok,691,53,stop,"SELECT T1.Diagnosis 
+FROM Examination AS T1 
+JOIN Laboratory AS T2 
+ON T1.ID = T2.ID 
+WHERE T2.TG < 200 
+ORDER BY T2.TG DESC 
+LIMIT 1;",1,1,0,1,0,moderate
+1302,thrombosis_prediction,challenging,0,error:no such column: T2.RVVT,ok,713,65,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T2.CPK < 250 AND (T1.KCT = '+' OR T2.RVVT = '+' OR T2.LAC = '+');",1,1,0,0,0,challenging
+1304,thrombosis_prediction,moderate,0,error:no such column: GLU,ok,690,27,stop,"SELECT COUNT(*) 
+FROM Examination 
+WHERE GLU < 180 AND Thrombosis = 0;",1,1,0,1,1,moderate
+1307,thrombosis_prediction,challenging,0,error:no such column: RBC,ok,733,33,stop,"SELECT ID 
+FROM Patient 
+WHERE Admission = '-' AND (RBC <= 3.5 OR RBC >= 6.0);",1,1,0,0,0,challenging
+1311,thrombosis_prediction,moderate,1,ok,ok,690,56,stop,"SELECT COUNT(DISTINCT T1.ID) 
+FROM Examination T1 
+JOIN Laboratory T2 ON T1.ID = T2.ID 
+WHERE T1.Thrombosis IN (1, 2) AND T2.PT < 14;",1,1,0,0,0,moderate
+1316,student_club,moderate,0,ok,ok,571,70,stop,"SELECT T2.phone
+FROM attendance AS T1
+JOIN member AS T2 ON T1.link_to_member = T2.member_id
+JOIN event AS T3 ON T1.link_to_event = T3.event_id
+WHERE T3.event_name = 'Women''s Soccer'
+AND T2.position = 'Student';",1,1,0,0,0,moderate
+1320,student_club,simple,1,ok,ok,552,75,stop,"SELECT T1.event_name 
+FROM event AS T1 
+INNER JOIN attendance AS T2 
+ON T1.event_id = T2.link_to_event 
+INNER JOIN member AS T3 
+ON T2.link_to_member = T3.member_id 
+WHERE T3.first_name = 'Maya' AND T3.last_name = 'Mclean';",1,1,0,0,0,simple
+1321,student_club,moderate,0,error:no such column: event_date,ok,569,61,stop,"SELECT COUNT(DISTINCT link_to_event) 
+FROM attendance 
+WHERE link_to_member = 'Sacha Harrison' 
+  AND YEAR(event_date) = 2019 
+  AND link_to_event IN (SELECT event_id FROM event WHERE event_name = 'Student_Club');",1,1,0,0,0,moderate
+1322,student_club,moderate,0,ok,ok,583,75,stop,"SELECT COUNT(event_id) 
+FROM attendance 
+JOIN event ON attendance.link_to_event = event.event_id 
+WHERE event.type = 'Meeting' AND attendance.link_to_member IN 
+  (SELECT link_to_member 
+   FROM attendance 
+   JOIN member ON attendance.link_to_member = member.member_id 
+   WHERE member.first_name = 'Student_Club');",1,1,0,0,1,moderate
+1323,student_club,moderate,0,error:misuse of aggregate: COUNT(),ok,577,72,stop,"SELECT T1.event_name
+FROM event AS T1
+JOIN attendance AS T2 ON T1.event_id = T2.link_to_event
+WHERE T1.type != 'fundraiser' AND T2.link_to_member IS NOT NULL AND COUNT(T2.link_to_member) > 20
+GROUP BY T1.event_id;",1,1,0,1,1,moderate
+1324,student_club,moderate,0,error:misuse of aggregate function COUNT(),ok,584,66,stop,"SELECT 
+    AVG(COUNT(link_to_event)) AS average_attendance
+FROM 
+    attendance
+WHERE 
+    link_to_event IN (
+        SELECT 
+            event_id
+        FROM 
+            event
+        WHERE 
+            YEAR(event_date) = 2020 AND type = 'Meeting'
+    );",1,1,0,0,0,moderate
+1330,student_club,simple,1,ok,ok,548,55,stop,"SELECT T2.college 
+FROM member AS T1 
+INNER JOIN major AS T2 ON T1.link_to_major = T2.major_id 
+WHERE T1.first_name = 'Tyler' AND T1.last_name = 'Hewitt';",1,1,0,0,0,simple
+1332,student_club,moderate,0,ok,ok,576,73,stop,"SELECT SUM(b.spent) 
+FROM budget b 
+JOIN event e ON b.link_to_event = e.event_id 
+JOIN attendance a ON e.event_id = a.link_to_event 
+JOIN member m ON a.link_to_member = m.member_id 
+WHERE e.event_name = 'September Meeting' AND m.position = 'Student_Club';",1,1,1,0,1,moderate
+1339,student_club,challenging,0,error:no such function: month,ok,615,59,stop,"SELECT AVG(cost) 
+FROM expense 
+WHERE link_to_member = (SELECT link_to_member 
+                        FROM member 
+                        WHERE first_name = 'Elijah' AND last_name = 'Allen') 
+      AND month(expense_date) IN (9, 10);",1,1,0,0,0,challenging
+1341,student_club,simple,1,ok,ok,553,18,stop,SELECT location FROM event WHERE event_name = 'Spring Budget Review';,1,1,0,0,0,simple
+1343,student_club,simple,1,ok,ok,576,53,stop,"SELECT T1.remaining 
+FROM budget AS T1 
+JOIN event AS T2 ON T1.link_to_event = T2.event_id 
+WHERE T1.category = 'Food' 
+ORDER BY T1.amount DESC 
+LIMIT 1;",1,1,0,0,0,simple
+1344,student_club,simple,1,ok,ok,579,30,stop,"SELECT notes 
+FROM income 
+WHERE source = 'Fundraising' AND date_received = '2019-09-14';",1,1,0,1,0,simple
+1349,student_club,simple,1,ok,ok,568,38,stop,"SELECT SUM(amount) 
+FROM budget 
+WHERE link_to_event IN (
+    SELECT event_id 
+    FROM event 
+    WHERE event_name = 'September Speaker'
+);",1,1,0,0,0,simple
+1351,student_club,simple,1,ok,ok,566,57,stop,"SELECT T1.major_name
+FROM major AS T1
+INNER JOIN member AS T2
+ON T1.major_id = T2.link_to_major
+WHERE T2.first_name = 'Brent' AND T2.last_name = 'Thomason';",1,1,0,0,0,simple
+1353,student_club,simple,1,ok,ok,549,55,stop,"SELECT T2.type 
+FROM member AS T1 
+INNER JOIN zip_code AS T2 
+ON T1.zip = T2.zip_code 
+WHERE T1.first_name = 'Christof' AND T1.last_name = 'Nielson';",1,1,0,0,0,simple
+1354,student_club,simple,1,ok,ok,558,46,stop,"SELECT T1.major_name 
+FROM major AS T1 
+INNER JOIN member AS T2 
+ON T1.major_id = T2.link_to_major 
+WHERE T2.position = 'Vice President';",1,1,0,0,0,simple
+1356,student_club,simple,1,ok,ok,554,42,stop,"SELECT T1.department 
+FROM major AS T1 
+INNER JOIN member AS T2 ON T1.major_id = T2.link_to_major 
+WHERE T2.position = 'President';",1,1,0,0,0,simple
+1359,student_club,challenging,0,error:no such column: T1.event_name,ok,596,101,stop,"SELECT 
+  SUM(CASE WHEN T1.event_name = 'Yearly Kickoff' THEN T1.amount ELSE 0 END) AS yearly_kickoff,
+  SUM(CASE WHEN T1.event_name = 'October Meeting' THEN T1.amount ELSE 0 END) AS october_meeting
+FROM 
+  budget T1
+  JOIN event T2 ON T1.link_to_event = T2.event_id
+WHERE 
+  T1.category = 'Advertisement';",1,1,0,0,0,challenging
+1360,student_club,moderate,0,ok,ok,583,74,stop,"SELECT 
+    (SUM(CASE WHEN T1.category = 'Parking' THEN T1.amount ELSE 0 END) 
+     / SUM(T1.amount)) * 100 AS percentage
+FROM budget T1
+JOIN event T2 ON T1.link_to_event = T2.event_id
+WHERE T2.event_name = 'November Speaker';",1,1,0,0,0,moderate
+1363,student_club,simple,1,ok,ok,550,22,stop,"SELECT department 
+FROM major 
+WHERE college = 'College of Humanities and Social Sciences';",1,1,0,0,1,simple
+1375,student_club,moderate,1,ok,ok,573,45,stop,"SELECT m.first_name, m.last_name
+FROM member m
+JOIN major ma ON m.link_to_major = ma.major_id
+WHERE ma.department = 'School of Applied Sciences, Technology and Education';",1,1,0,0,0,moderate
+1376,student_club,moderate,0,error:ambiguous column name: link_to_event,ok,578,95,stop,"SELECT 
+    link_to_event,
+    MAX(CAST(spent AS REAL) / amount) AS spend_to_budget_ratio
+FROM 
+    budget
+JOIN 
+    attendance ON budget.link_to_event = attendance.link_to_event
+JOIN 
+    event ON attendance.link_to_event = event.event_id
+WHERE 
+    event.status = 'Closed'
+GROUP BY 
+    link_to_event
+ORDER BY 
+    spend_to_budget_ratio DESC
+LIMIT 1;",1,1,0,0,0,moderate
+1384,student_club,simple,0,ok,ok,551,48,stop,"SELECT COUNT(link_to_member) 
+FROM income 
+WHERE link_to_member IN (
+    SELECT member_id 
+    FROM member 
+    WHERE first_name = 'Grant' AND last_name = 'Gilmour'
+);",1,1,0,0,1,simple
+1385,student_club,simple,1,ok,ok,578,48,stop,"SELECT 
+  m.first_name, 
+  m.last_name
+FROM 
+  income i
+JOIN 
+  member m ON i.link_to_member = m.member_id
+WHERE 
+  i.amount > 40;",1,1,1,1,0,simple
+1386,student_club,simple,0,ok,ok,564,67,stop,"SELECT SUM(T1.cost) 
+FROM expense AS T1 
+INNER JOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member 
+INNER JOIN event AS T3 ON T2.link_to_event = T3.event_id 
+WHERE T3.event_name = 'Yearly Kickoff';",1,1,0,0,0,simple
+1388,student_club,moderate,0,ok,ok,583,58,stop,"SELECT 
+    m.first_name, 
+    m.last_name, 
+    i.source
+FROM 
+    income i
+JOIN 
+    member m ON i.link_to_member = m.member_id
+WHERE 
+    i.amount = (SELECT MAX(amount) FROM income);",1,1,0,1,0,moderate
+1390,student_club,moderate,0,error:no such column: T1.link_to_event,ok,580,73,stop,"SELECT 
+    (SUM(CASE WHEN T2.event_name = 'Yearly Kickoff' THEN T1.cost ELSE 0 END) * 100) / 
+    SUM(T1.cost) AS percentage
+FROM 
+    expense T1
+JOIN 
+    event T2 ON T1.link_to_event = T2.event_id;",1,1,0,1,0,moderate
+1398,student_club,moderate,1,ok,ok,570,54,stop,"SELECT T1.event_name
+FROM event AS T1
+JOIN budget AS T2 ON T1.event_id = T2.link_to_event
+WHERE T2.category = 'Advertisement'
+ORDER BY T2.spent DESC
+LIMIT 1;",1,1,0,1,1,moderate
+1400,student_club,moderate,0,ok,ok,599,75,stop,"SELECT 
+    (SUM(CASE WHEN type = 'Community Service' THEN 1 ELSE 0 END) / COUNT(event_id)) * 100
+FROM 
+    event
+WHERE 
+    event_name = 'Student_Club' AND 
+    event_date BETWEEN '2019-01-01' AND '2019-12-31';",1,1,0,0,0,moderate
+1407,student_club,simple,0,ok,ok,561,32,stop,"SELECT link_to_event, category, amount
+FROM budget
+WHERE category = 'Advertisement'
+ORDER BY amount DESC
+LIMIT 3;",1,1,0,1,1,simple
+1410,student_club,simple,1,ok,ok,570,82,stop,"SELECT 
+  m.first_name, 
+  m.last_name, 
+  SUM(e.cost) AS total_cost
+FROM 
+  member m
+  JOIN expense e ON m.member_id = e.link_to_member
+WHERE 
+  m.member_id = 'rec4BLdZHS2Blfp4v'
+GROUP BY 
+  m.first_name, 
+  m.last_name;",1,1,0,0,0,simple
+1414,student_club,simple,1,ok,ok,554,56,stop,"SELECT T1.major_name 
+FROM major AS T1 
+INNER JOIN member AS T2 
+ON T1.major_id = T2.link_to_major 
+WHERE T2.first_name = 'Phillip' AND T2.last_name = 'Cullen';",1,1,0,0,0,simple
+1415,student_club,simple,1,ok,ok,554,33,stop,"SELECT position 
+FROM member 
+WHERE link_to_major = (SELECT major_id 
+                       FROM major 
+                       WHERE major_name = 'Business');",1,1,0,0,0,simple
+1418,student_club,simple,0,ok,ok,561,43,stop,"SELECT T1.category 
+FROM budget AS T1 
+JOIN event AS T2 ON T1.link_to_event = T2.event_id 
+WHERE T2.location = 'MU 215';",1,1,0,1,1,simple
+1421,student_club,moderate,0,error:no such column: T1.major_name,ok,571,77,stop,"SELECT 
+    (SUM(CASE WHEN T1.major_name = 'Business' THEN 1 ELSE 0 END) / COUNT(T1.member_id)) * 100 AS percentage
+FROM 
+    member T1
+JOIN 
+    major T2 ON T1.link_to_major = T2.major_id
+WHERE 
+    T1.position = 'Member';",1,1,0,0,0,moderate
+1424,student_club,simple,1,ok,ok,577,29,stop,"SELECT COUNT(*) 
+FROM member 
+WHERE position = 'Member' AND t_shirt_size = 'X-Large';",1,1,0,0,0,simple
+1427,student_club,moderate,0,ok,ok,589,69,stop,"SELECT 
+  b.category, 
+  e.event_name
+FROM 
+  budget b
+JOIN 
+  event e ON b.link_to_event = e.event_id
+WHERE 
+  e.location = 'MU 215' 
+  AND e.type = 'Guest Speaker' 
+  AND b.spent = 0;",1,1,0,0,0,moderate
+1429,student_club,challenging,1,ok,ok,592,81,stop,"SELECT T1.event_name
+FROM event AS T1
+JOIN attendance AS T2 ON T1.event_id = T2.link_to_event
+JOIN member AS T3 ON T2.link_to_member = T3.member_id
+WHERE T3.position = 'Vice President' AND T1.location = '900 E. Washington St.' AND T1.type = 'Social';",1,1,0,0,0,challenging
+1432,student_club,moderate,0,error:no such column: T2.member_id,ok,593,95,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.amount = 50 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.member_id) AS percentage
+FROM 
+    member AS T1
+INNER JOIN 
+    income AS T2 ON T1.member_id = T2.link_to_member
+WHERE 
+    T1.t_shirt_size = 'Medium' AND T2.source = 'Student_Club';",1,1,0,0,0,moderate
+1434,student_club,simple,1,ok,ok,576,37,stop,"SELECT zip_code
+FROM zip_code
+WHERE type = 'PO Box' AND county = 'San Juan Municipio' AND state = 'Puerto Rico';",1,1,0,0,0,simple
+1435,student_club,moderate,1,ok,ok,609,46,stop,"SELECT event_name 
+FROM event 
+WHERE type = 'Game' AND status = 'Closed' 
+AND event_date BETWEEN '2019-03-15' AND '2020-03-20';",1,1,0,0,0,moderate
+1436,student_club,simple,1,ok,ok,564,44,stop,"SELECT T1.link_to_event
+FROM attendance AS T1
+JOIN expense AS T2 ON T1.link_to_member = T2.link_to_member
+WHERE T2.cost > 50;",1,1,0,0,0,simple
+1437,student_club,challenging,0,ok,ok,616,103,stop,"SELECT 
+  m.first_name, 
+  m.last_name, 
+  m.email, 
+  a.link_to_event
+FROM 
+  member m
+JOIN 
+  attendance a ON m.member_id = a.link_to_member
+JOIN 
+  expense e ON a.link_to_member = e.link_to_member
+WHERE 
+  e.approved = 'true' AND 
+  e.expense_date BETWEEN '2019-01-10' AND '2019-11-19';",1,1,0,0,0,challenging
+1439,student_club,moderate,1,ok,ok,586,57,stop,"SELECT T1.phone 
+FROM member AS T1 
+INNER JOIN major AS T2 ON T1.link_to_major = T2.major_id 
+WHERE T2.major_name = 'Business' AND T2.college = 'College of Agriculture and Applied Sciences';",1,1,0,1,0,moderate
+1440,student_club,moderate,1,ok,ok,587,86,stop,"SELECT T1.email 
+FROM member AS T1 
+INNER JOIN income AS T2 ON T1.member_id = T2.link_to_member 
+INNER JOIN expense AS T3 ON T1.member_id = T3.link_to_member 
+WHERE T3.expense_date BETWEEN '2019-09-10' AND '2019-11-19' 
+  AND T3.cost > 20;",1,1,0,0,1,moderate
+1441,student_club,moderate,0,ok,ok,566,49,stop,"SELECT COUNT(member_id) 
+FROM member 
+WHERE link_to_major IN (
+    SELECT major_id 
+    FROM major 
+    WHERE major_name = 'education' AND college = 'College of Education & Human Services'
+);",1,1,0,0,0,moderate
+1442,student_club,simple,0,ok,ok,576,65,stop,"SELECT CAST(SUM(CASE WHEN T2.remaining < 0 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.event_id) AS percentage
+FROM event AS T1
+JOIN budget AS T2 ON T1.event_id = T2.link_to_event;",1,1,0,1,1,simple
+1447,student_club,simple,1,ok,ok,566,47,stop,"SELECT 
+    e.event_name, 
+    e.location
+FROM 
+    event e
+JOIN 
+    budget b ON e.event_id = b.link_to_event
+WHERE 
+    b.remaining > 0;",1,1,0,0,0,simple
+1448,student_club,challenging,0,ok,ok,596,83,stop,"SELECT 
+    e.event_name, 
+    e.event_date
+FROM 
+    event e
+JOIN 
+    attendance a ON e.event_id = a.link_to_event
+JOIN 
+    expense ex ON a.link_to_member = ex.link_to_member
+WHERE 
+    ex.expense_description = 'Pizza' 
+    AND ex.cost > 50 
+    AND ex.cost < 100;",1,1,0,0,0,challenging
+1450,student_club,simple,0,error:no such column: T3.link_to_event,ok,566,90,stop,"SELECT 
+    T1.city, 
+    T1.county
+FROM 
+    zip_code AS T1
+INNER JOIN 
+    event AS T2 ON T1.zip_code = T2.location
+INNER JOIN 
+    income AS T3 ON T2.event_id = T3.link_to_event
+GROUP BY 
+    T2.event_id
+HAVING 
+    COUNT(T3.income_id) > 40",1,1,1,1,1,simple
+1451,student_club,challenging,0,error:no such column: T2.link_to_event,ok,579,94,stop,"SELECT 
+  T1.first_name, 
+  T1.last_name, 
+  SUM(T2.cost) AS total_cost
+FROM 
+  member T1
+  JOIN expense T2 ON T1.member_id = T2.link_to_member
+GROUP BY 
+  T1.member_id
+HAVING 
+  COUNT(DISTINCT T2.link_to_event) > 1
+ORDER BY 
+  total_cost DESC
+LIMIT 1;",1,1,0,1,0,challenging
+1454,student_club,moderate,0,error:no such column: event_id,ok,571,37,stop,"SELECT 
+    DIVIDE(SUM(cost), COUNT(event_id)) * 100 AS percentage
+FROM 
+    expense
+WHERE 
+    type = 'Meeting';",1,1,0,0,0,moderate
+1457,student_club,challenging,0,ok,ok,585,69,stop,"SELECT 
+  m.first_name, 
+  m.last_name, 
+  m.phone
+FROM 
+  member m
+JOIN 
+  expense e ON m.member_id = e.link_to_member
+GROUP BY 
+  m.member_id
+HAVING 
+  AVG(e.cost) < (SELECT AVG(cost) FROM expense);",1,1,0,0,0,challenging
+1460,student_club,challenging,1,ok,ok,588,72,stop,"SELECT 
+  T1.first_name, 
+  T1.last_name, 
+  T2.cost
+FROM 
+  member AS T1
+INNER JOIN 
+  expense AS T2 ON T1.member_id = T2.link_to_member
+WHERE 
+  T2.expense_description = 'Water, Veggie tray, supplies';",1,1,0,0,0,challenging
+1464,student_club,challenging,0,ok,ok,587,59,stop,"SELECT 
+  m.first_name, 
+  m.last_name, 
+  i.amount
+FROM 
+  income i
+JOIN 
+  member m ON i.link_to_member = m.member_id
+WHERE 
+  i.date_received = '9/9/2019';",1,1,0,0,1,challenging
+1468,student_club,simple,1,ok,ok,548,54,stop,"SELECT T2.city 
+FROM member AS T1 
+INNER JOIN zip_code AS T2 
+ON T1.zip = T2.zip_code 
+WHERE T1.first_name = 'Garrett' AND T1.last_name = 'Gerke';",1,1,0,0,0,simple
+1470,debit_card_specializing,simple,0,ok,ok,277,59,stop,"SELECT COUNT(T1.GasStationID) 
+FROM gasstations AS T1 
+INNER JOIN products AS T2 
+ON T1.GasStationID = T2.ProductID 
+WHERE T1.Country = 'CZE' AND T2.Description = 'Premium';",1,1,0,0,0,simple
+1471,debit_card_specializing,simple,0,ok,ok,314,61,stop,"SELECT 
+    SUM(CASE WHEN T1.Currency = 'EUR' THEN 1 ELSE 0 END) / 
+    SUM(CASE WHEN T1.Currency = 'CZK' THEN 1 ELSE 0 END) AS Ratio
+FROM 
+    customers T1;",1,1,0,0,0,simple
+1473,debit_card_specializing,moderate,0,error:misuse of aggregate function SUM(),ok,328,66,stop,"SELECT AVG(CAST(SUM(Consumption) AS REAL) / 12) 
+FROM yearmonth 
+WHERE CustomerID IN (SELECT CustomerID FROM customers WHERE Segment = 'SME') 
+AND CAST(SUBSTR(Date, 1, 4) AS INTEGER) = 2013;",1,1,0,0,0,moderate
+1475,debit_card_specializing,moderate,0,ok,ok,314,71,stop,"SELECT COUNT(DISTINCT ym.CustomerID) 
+FROM yearmonth ym 
+JOIN customers c ON ym.CustomerID = c.CustomerID 
+WHERE ym.Date BETWEEN '201201' AND '201212' 
+AND c.Segment = 'KAM' 
+AND ym.Consumption < 30000;",1,1,0,0,0,moderate
+1476,debit_card_specializing,challenging,0,error:no such column: Currency,ok,340,64,stop,"SELECT 
+    SUM(CASE WHEN Currency = 'CZK' THEN Consumption ELSE 0 END) - 
+    SUM(CASE WHEN Currency = 'EUR' THEN Consumption ELSE 0 END) AS Difference
+FROM yearmonth
+WHERE Date BETWEEN '201201' AND '201212';",1,1,0,0,0,challenging
+1477,debit_card_specializing,simple,0,ok,ok,277,120,stop,"SELECT 
+    strftime('%Y', y.Date) AS Year,
+    SUM(y.Consumption) AS TotalConsumption
+FROM 
+    yearmonth y
+JOIN 
+    customers c ON y.CustomerID = c.CustomerID
+JOIN 
+    transactions_1k t ON c.CustomerID = t.CustomerID
+JOIN 
+    gasstations gs ON t.GasStationID = gs.GasStationID
+WHERE 
+    c.Currency = 'EUR'
+GROUP BY 
+    strftime('%Y', y.Date)
+ORDER BY 
+    TotalConsumption DESC
+LIMIT 1;",1,1,0,0,0,simple
+1478,debit_card_specializing,simple,0,ok,ok,273,82,stop,"SELECT 
+    ym.Date, 
+    c.Segment, 
+    SUM(ym.Consumption) AS TotalConsumption
+FROM 
+    yearmonth ym
+JOIN 
+    customers c ON ym.CustomerID = c.CustomerID
+GROUP BY 
+    ym.Date, 
+    c.Segment
+ORDER BY 
+    TotalConsumption ASC
+LIMIT 1;",1,1,0,0,0,simple
+1481,debit_card_specializing,challenging,0,error:no such column: Currency,ok,404,630,stop,"SELECT 
+  (SELECT AVG(C.Consumption) 
+   FROM yearmonth C 
+   JOIN customers S ON C.CustomerID = S.CustomerID 
+   WHERE S.Segment = 'SME' AND SUBSTR(C.Date, 1, 4) = '2013' AND C.Consumption = (SELECT MIN(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2013' AND Segment = 'SME')) 
+  - (SELECT AVG(C.Consumption) 
+   FROM yearmonth C 
+   JOIN customers S ON C.CustomerID = S.CustomerID 
+   WHERE S.Segment = 'LAM' AND SUBSTR(C.Date, 1, 4) = '2013' AND C.Consumption = (SELECT MIN(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2013' AND Segment = 'LAM')) AS SME_LAM,
+  
+  (SELECT AVG(C.Consumption) 
+   FROM yearmonth C 
+   JOIN customers S ON C.CustomerID = S.CustomerID 
+   WHERE S.Segment = 'LAM' AND SUBSTR(C.Date, 1, 4) = '2013' AND C.Consumption = (SELECT MIN(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2013' AND Segment = 'LAM')) 
+  - (SELECT AVG(C.Consumption) 
+   FROM yearmonth C 
+   JOIN customers S ON C.CustomerID = S.CustomerID 
+   WHERE S.Segment = 'KAM' AND SUBSTR(C.Date, 1, 4) = '2013' AND C.Consumption = (SELECT MIN(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2013' AND Segment = 'KAM')) AS LAM_KAM,
+  
+  (SELECT AVG(C.Consumption) 
+   FROM yearmonth C 
+   JOIN customers S ON C.CustomerID = S.CustomerID 
+   WHERE S.Segment = 'KAM' AND SUBSTR(C.Date, 1, 4) = '2013' AND C.Consumption = (SELECT MIN(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2013' AND Segment = 'KAM')) 
+  - (SELECT AVG(C.Consumption) 
+   FROM yearmonth C 
+   JOIN customers S ON C.CustomerID = S.CustomerID 
+   WHERE S.Segment = 'SME' AND SUBSTR(C.Date, 1, 4) = '2013' AND C.Consumption = (SELECT MIN(Consumption) FROM yearmonth WHERE SUBSTR(Date, 1, 4) = '2013' AND Segment = 'SME')) AS KAM_SME
+FROM yearmonth
+WHERE SUBSTR(Date, 1, 4) = '2013' AND Currency = 'CZK';",1,1,0,0,1,challenging
+1482,debit_card_specializing,challenging,0,ok,ok,354,205,stop,"SELECT 
+    Segment, 
+    SUM(CASE WHEN Date LIKE '2012%' THEN Consumption ELSE 0 END) AS Consumption_2012, 
+    SUM(CASE WHEN Date LIKE '2013%' THEN Consumption ELSE 0 END) AS Consumption_2013, 
+    SUM(CASE WHEN Date LIKE '2013%' THEN Consumption ELSE 0 END) - SUM(CASE WHEN Date LIKE '2012%' THEN Consumption ELSE 0 END) AS Increase_Decrease, 
+    (SUM(CASE WHEN Date LIKE '2013%' THEN Consumption ELSE 0 END) - SUM(CASE WHEN Date LIKE '2012%' THEN Consumption ELSE 0 END)) * 100 / SUM(CASE WHEN Date LIKE '2013%' THEN Consumption ELSE 0 END) AS Percentage_Increase
+FROM yearmonth
+JOIN customers ON yearmonth.CustomerID = customers.CustomerID
+WHERE Currency = 'EUR'
+GROUP BY Segment
+ORDER BY Percentage_Increase DESC, Percentage_Increase ASC;",1,1,0,1,1,challenging
+1490,debit_card_specializing,moderate,1,ok,ok,320,65,stop,"SELECT 
+    CAST(SUM(CASE WHEN Consumption > 46.73 THEN 1 ELSE 0 END) AS REAL) * 100 / 
+    COUNT(CustomerID) AS Percentage
+FROM yearmonth
+WHERE CustomerID IN (SELECT CustomerID FROM customers WHERE Segment = 'LAM');",1,1,0,0,0,moderate
+1493,debit_card_specializing,simple,0,ok,ok,331,61,stop,"SELECT 
+    CAST(SUM(CASE WHEN Consumption > 528.3 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(CustomerID) AS Percentage
+FROM yearmonth
+WHERE Date LIKE '201202%' AND Consumption > 528.3;",1,1,0,0,1,simple
+1499,debit_card_specializing,simple,0,ok,ok,291,84,stop,"SELECT 
+    ym.Date, 
+    SUM(ym.Consumption) / 12 AS Monthly_Consumption
+FROM 
+    yearmonth ym
+JOIN 
+    customers c ON ym.CustomerID = c.CustomerID
+WHERE 
+    c.Currency = 'EUR'
+GROUP BY 
+    ym.Date
+ORDER BY 
+    Monthly_Consumption DESC
+LIMIT 1;",1,1,0,1,1,simple
+1501,debit_card_specializing,moderate,0,ok,ok,327,76,stop,"SELECT T1.Country 
+FROM gasstations AS T1 
+JOIN transactions_1k AS T2 
+ON T1.GasStationID = T2.GasStationID 
+WHERE SUBSTR(T2.Date, 1, 4) = '2013' AND SUBSTR(T2.Date, 5, 2) = '06';",1,1,1,0,1,moderate
+1506,debit_card_specializing,moderate,1,ok,ok,301,69,stop,"SELECT T1.Description 
+FROM products AS T1 
+INNER JOIN transactions_1k AS T2 
+ON T1.ProductID = T2.ProductID 
+INNER JOIN gasstations AS T3 
+ON T2.GasStationID = T3.GasStationID 
+WHERE T3.Country = 'CZE';",1,1,0,0,0,moderate
+1510,debit_card_specializing,simple,1,ok,ok,296,51,stop,"SELECT AVG(T1.Price) 
+FROM transactions_1k AS T1 
+JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID 
+WHERE T2.Country = 'CZE';",1,1,0,0,0,simple
+1516,debit_card_specializing,moderate,1,ok,ok,317,100,stop,"SELECT COUNT(T1.TransactionID) 
+FROM transactions_1k AS T1 
+INNER JOIN customers AS T2 ON T1.CustomerID = T2.CustomerID 
+INNER JOIN gasstations AS T3 ON T1.GasStationID = T3.GasStationID 
+WHERE T2.Currency = 'CZK' 
+  AND T1.Time < '13:00:00' 
+  AND T1.Date = '2012-08-26';",1,1,0,0,0,moderate
+1522,debit_card_specializing,simple,1,ok,ok,309,46,stop,"SELECT C.Currency 
+FROM customers C 
+JOIN yearmonth YM ON C.CustomerID = YM.CustomerID 
+WHERE YM.Date LIKE '201306' AND YM.Consumption = 214582.17;",1,1,0,0,0,simple
+1525,debit_card_specializing,simple,0,ok,ok,302,87,stop,"SELECT 
+    CAST(SUM(CASE WHEN T2.Currency = 'EUR' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.CustomerID) AS Percentage
+FROM 
+    yearmonth AS T1
+JOIN 
+    customers AS T2 ON T1.CustomerID = T2.CustomerID
+WHERE 
+    T1.Date = '2012-08-25';",1,1,0,0,1,simple
+1526,debit_card_specializing,challenging,0,ok,ok,339,138,stop,"SELECT 
+    (y2012.consumption - y2013.consumption) / y2012.consumption AS consumption_decrease_rate
+FROM 
+    yearmonth y2012
+INNER JOIN 
+    yearmonth y2013 ON y2012.CustomerID = y2013.CustomerID AND y2012.Date = '2012-08-24' AND y2013.Date = '2013-08-24'
+INNER JOIN 
+    transactions_1k t ON y2012.CustomerID = t.CustomerID AND y2012.Date = '2012-08-24'
+WHERE 
+    t.Amount = 634.8;",1,1,0,0,0,challenging
+1529,debit_card_specializing,moderate,0,error:no such column: T2.Consumption,ok,305,129,stop,"SELECT 
+    SUM(T1.Amount) AS TotalAmount,
+    T2.Consumption AS JanuaryConsumption
+FROM 
+    transactions_1k T1
+JOIN 
+    customers T2 ON T1.CustomerID = T2.CustomerID
+WHERE 
+    T1.CustomerID = 38508
+    AND T1.Date LIKE '201201%'
+UNION
+SELECT 
+    NULL AS TotalAmount,
+    T2.Consumption AS JanuaryConsumption
+FROM 
+    yearmonth T2
+WHERE 
+    T2.CustomerID = 38508
+    AND T2.Date = '201201';",1,1,1,1,1,moderate
+1533,debit_card_specializing,moderate,0,ok,ok,322,88,stop,"SELECT 
+    ym.CustomerID, 
+    ym.Consumption, 
+    t.Price / t.Amount AS PricePerUnit
+FROM 
+    yearmonth ym
+JOIN 
+    transactions_1k t ON ym.CustomerID = t.CustomerID AND ym.Date = '201208'
+WHERE 
+    t.ProductID = 5 AND t.Price / t.Amount > 29.00;",1,1,0,0,0,moderate
