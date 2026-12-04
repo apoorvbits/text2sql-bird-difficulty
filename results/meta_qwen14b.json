@@ -1,0 +1,36 @@
+{
+ "model": "qwen2.5-coder:14b-instruct-q4_K_M",
+ "ollama_version": "0.40.19",
+ "digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849",
+ "size_bytes": 8988124298,
+ "details": {
+  "parent_model": "",
+  "format": "gguf",
+  "family": "qwen2",
+  "families": [
+   "qwen2"
+  ],
+  "parameter_size": "14.8B",
+  "quantization_level": "Q4_K_M",
+  "context_length": 32768,
+  "embedding_length": 5120,
+  "runner": "ggml"
+ },
+ "show_details": {
+  "parent_model": "",
+  "format": "gguf",
+  "family": "qwen2",
+  "families": [
+   "qwen2"
+  ],
+  "parameter_size": "14.8B",
+  "quantization_level": "Q4_K_M"
+ },
+ "context_length": 32768,
+ "tag": "qwen14b",
+ "num_ctx": 16384,
+ "think": null,
+ "evidence": true,
+ "started": "2026-11-30 06:06",
+ "n_questions": 545
+}
