@@ -1,0 +1,9 @@
+category,count
+wrong table or column,16
+suspect gold SQL,9
+ambiguous question,8
+ignored the hint,8
+wrong filter or value,7
+wrong join,4
+wrong aggregation or grouping,4
+other,4

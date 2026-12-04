@@ -1,0 +1,11 @@
+metric,value
+kappa_category,0.5019157088122606
+raw_agreement_category,0.5666666666666667
+n,30
+gold_suspect_A_yes,5
+gold_suspect_B_yes,15
+kappa_gold_suspect,0.33333333333333337
+gold_suspect_both_yes,5
+gold_suspect_both_yes_simple,2/10
+gold_suspect_both_yes_moderate,0/10
+gold_suspect_both_yes_challenging,3/10

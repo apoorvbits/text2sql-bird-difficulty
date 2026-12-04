@@ -1,0 +1,13 @@
+model,difficulty,"executed, wrong result",no such column,no such table,other error,syntax error,timeout
+llama8b,challenging,67,29,0,16,3,1
+llama8b,moderate,91,41,0,14,3,2
+llama8b,simple,77,22,0,2,2,0
+qwen14b,challenging,72,3,1,5,0,0
+qwen14b,moderate,101,4,0,1,0,0
+qwen14b,simple,60,5,0,3,0,0
+qwen3b,challenging,51,43,1,13,1,0
+qwen3b,moderate,57,71,0,13,2,0
+qwen3b,simple,53,42,1,5,1,0
+qwen7b,challenging,68,26,1,3,0,0
+qwen7b,moderate,101,23,0,4,0,0
+qwen7b,simple,64,17,0,2,1,0

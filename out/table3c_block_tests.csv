@@ -1,0 +1,13 @@
+model,test,wald_chi2,df,p_cluster_wald
+qwen3b,structural features | label,1010.0817753467113,6,5.900275166825363e-215
+qwen3b,label | structural features,2.2541860639530644,2,0.32397366998302
+qwen3b,"structural features | label (naive LR, ignores clustering)",62.33915992862046,6,1.504886190167203e-11
+qwen7b,structural features | label,84.38243741190284,6,4.4318004349713835e-16
+qwen7b,label | structural features,2.2230968497171557,2,0.3290490586621585
+qwen7b,"structural features | label (naive LR, ignores clustering)",48.528458163971436,6,9.264909630272883e-09
+qwen14b,structural features | label,16.1266665804648,6,0.013090005194039573
+qwen14b,label | structural features,5.454906484292179,2,0.06538559909134126
+qwen14b,"structural features | label (naive LR, ignores clustering)",43.92712890628184,6,7.642167662045276e-08
+llama8b,structural features | label,19.216955692617184,6,0.003812494532655477
+llama8b,label | structural features,2.170879425484915,2,0.3377532388351669
+llama8b,"structural features | label (naive LR, ignores clustering)",38.35697358047207,6,9.565364317726442e-07

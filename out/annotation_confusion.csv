@@ -1,0 +1,8 @@
+annotator_A_category,ambiguous question,ignored the hint,other,suspect gold SQL,wrong aggregation or grouping,wrong filter or value,wrong join,wrong table or column
+ambiguous question,0,0,0,0,0,1,0,0
+other,1,0,2,0,0,0,0,0
+suspect gold SQL,0,0,0,2,0,0,0,0
+wrong aggregation or grouping,1,1,0,2,2,0,0,0
+wrong filter or value,1,1,0,1,0,3,0,0
+wrong join,0,1,0,0,0,0,3,1
+wrong table or column,0,1,0,0,0,0,1,5

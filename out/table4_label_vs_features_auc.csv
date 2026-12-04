@@ -1,0 +1,21 @@
+model,predictors,cv_auc,folds,n
+qwen3b,label only,0.5379562371087795,5,543
+qwen3b,features only,0.6821436044599888,5,543
+qwen3b,label + features,0.67806325292201,5,543
+qwen3b,exploratory: features + text length,0.6965817714405285,5,543
+qwen3b,exploratory: label + features + text length,0.6889068245000449,5,543
+qwen7b,label only,0.5417416585906133,5,543
+qwen7b,features only,0.6547833310258896,5,543
+qwen7b,label + features,0.6444759795098989,5,543
+qwen7b,exploratory: features + text length,0.6796968018828742,5,543
+qwen7b,exploratory: label + features + text length,0.6679772947528728,5,543
+qwen14b,label only,0.5361383442265795,5,543
+qwen14b,features only,0.6392633442265796,5,543
+qwen14b,label + features,0.631243191721133,5,543
+qwen14b,exploratory: features + text length,0.6529139433551199,5,543
+qwen14b,exploratory: label + features + text length,0.6452342047930283,5,543
+llama8b,label only,0.5742071551320107,5,543
+llama8b,features only,0.6784096234963286,5,543
+llama8b,label + features,0.667614435244493,5,543
+llama8b,exploratory: features + text length,0.694250898297141,5,543
+llama8b,exploratory: label + features + text length,0.6816278706452117,5,543

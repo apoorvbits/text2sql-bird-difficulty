@@ -1,0 +1,8 @@
+metric,value
+macro one-vs-rest AUC (label from 6 features),0.8180480911630407
+accuracy (label from 6 features),0.7262059973924381
+majority-class accuracy,0.6029986962190352
+AUC challenging vs rest,0.8021374841736799
+AUC simple vs rest,0.8577331025606887
+n questions (parsed),1534.0
+CV folds (grouped by database),5.0

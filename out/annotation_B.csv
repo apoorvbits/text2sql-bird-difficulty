@@ -1,0 +1,61 @@
+question_id,annotator_B_category,gold_suspect_B,notes_B
+924,wrong filter or value,n,circuit name literal 'Barcelona-Catalunya' vs 'Circuit de Barcelona-Catalunya'
+636,wrong join,n,"counts comments written by him, not comments on his posts"
+693,suspect gold SQL,y,gold COUNT over a join with ORDER BY/LIMIT does not isolate the latest user; pred answers the question
+453,wrong table or column,y,uses convertedManaCost although question asks unconverted; hint gives a wrong literal (backtick)
+1434,wrong filter or value,n,omits county filter
+1450,wrong join,y,joins income to event via a non-key; gold uses member zip not event location and hint says fifty/forty
+714,wrong table or column,n,uses denormalised comments.UserDisplayName instead of users
+512,wrong filter or value,n,AND/OR precedence without parentheses
+953,wrong table or column,n,uses pitStops/standings instead of results.laps
+1010,suspect gold SQL,y,"gold returns all lap times, not the record; pred takes MIN(time)"
+165,ambiguous question,y,"'list all the transactions': pred returns full rows, gold only ids"
+97,wrong table or column,n,"frequency is in account, not trans.type"
+993,suspect gold SQL,y,"question asks for location too; gold omits it, pred includes it"
+793,ignored the hint,n,hint gives race_id=21/gender_id=1; pred filters on text values
+1477,wrong table or column,n,takes Date from transactions_1k instead of yearmonth
+1166,ambiguous question,y,Diagnosis exists in both Patient and Examination
+1012,wrong table or column,n,uses results.position/fastestLapTime instead of lapTimes
+392,wrong aggregation or grouping,n,no DISTINCT before LIMIT 3
+540,wrong table or column,n,uses posts.OwnerDisplayName instead of joining users
+921,ignored the hint,n,hint says url; pred returns all race columns
+1201,wrong table or column,n,"uses Examination.Diagnosis, join duplicates patients"
+1207,ambiguous question,y,'list all patients': pred adds ID; gold DISTINCT sex/birthday merges patients
+193,ignored the hint,n,hint says only owners; pred also includes loan/order types
+1238,wrong table or column,n,HGB is in Laboratory; chained comparison
+894,other,n,"same values, different column order (EX compares ordered tuples)"
+245,ignored the hint,n,hint gives COUNT(bond)/COUNT(atom); pred nests aggregates
+726,ambiguous question,y,"'rank': pred orders rows, gold adds RANK() column"
+129,wrong join,y,"duplicate alias d for disp and district; gold orders district names alphabetically, not by withdrawals"
+327,other,n,extra label column not asked for
+637,wrong join,y,joins tags.Id to posts.Tags string; gold uses postHistory instead of ownership
+1109,wrong table or column,n,filters Match.date instead of Team_Attributes.date
+1212,other,n,maps +/- to words; values differ from gold
+1322,wrong aggregation or grouping,y,pred returns per-event counts; gold returns names of NON-meeting events instead of a count
+1298,suspect gold SQL,y,gold counts joined rows; question asks number of patients (pred DISTINCT)
+970,suspect gold SQL,y,gold uses pitStops.time as lap time; pred uses lapTimes
+1279,suspect gold SQL,y,gold COUNT(CASE..ELSE 0) counts all rows and uses integer division
+93,wrong filter or value,n,literal 'North Bohemia' vs stored 'north Bohemia'
+131,ignored the hint,n,hint says status C or D; pred uses C only
+412,wrong table or column,n,returns cards.name instead of foreign_data.name
+1297,wrong table or column,n,T-CHO and KCT taken from the wrong tables
+1482,wrong aggregation or grouping,y,nested aggregates; gold ignores EUR filter and divides by 2012 against the hint
+477,ignored the hint,n,hint maps Coldsnap to sets.name; pred compares setCode
+634,wrong table or column,y,posts has no DisplayName; gold uses postHistory rather than ownership
+219,suspect gold SQL,y,pred follows the hint formula exactly; gold computes a different ratio
+1295,suspect gold SQL,y,gold counts joined rows; question asks number of patients
+215,wrong filter or value,n,counts i-s bonded pairs as one number; AND/OR precedence
+1114,ignored the hint,n,hint says compare first 10 chars of date; pred compares full timestamp
+1239,ambiguous question,y,"question says two or more, hint says COUNT > 2; pred follows hint, gold follows question"
+1302,suspect gold SQL,y,gold counts joined rows; question asks number of patients
+523,wrong aggregation or grouping,y,"gold averages set ids / 4 grouped by date, not an annual count"
+598,other,n,algebraically identical to gold; float rounding difference
+281,ambiguous question,y,'tally' read as counts per element; gold lists distinct elements
+743,wrong filter or value,n,Marvel count not restricted to Bad alignment
+1437,ambiguous question,y,"'identify the member': pred gives id and names, gold id only"
+639,wrong table or column,y,postTags table does not exist; gold links tags via ExcerptPostId
+198,ambiguous question,y,garbled question; gold join multiplies bonds by atoms
+1270,wrong table or column,n,SC170 is in Laboratory
+994,wrong table or column,n,uses constructorStandings instead of summing constructorResults
+115,ignored the hint,n,hint points to A4 for inhabitants; pred ignores the branch selection
+116,wrong filter or value,n,loan status 'approved' is not a stored value

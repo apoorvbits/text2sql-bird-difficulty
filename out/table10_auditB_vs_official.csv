@@ -1,0 +1,5 @@
+level,n,B_suspect,B_suspect_and_changed,B_not_suspect_and_changed,agreement,kappa_vs_official
+simple,20,7,4,2,0.75,0.4318181818181819
+moderate,20,8,8,5,0.75,0.5283018867924528
+challenging,20,11,3,3,0.45,-0.05769230769230771
+all,60,26,15,10,0.65,0.28409090909090906

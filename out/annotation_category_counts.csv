@@ -1,0 +1,4 @@
+difficulty,disagree,other,suspect gold SQL,wrong aggregation or grouping,wrong filter or value,wrong join,wrong table or column
+simple,1,0,2,0,2,2,3
+moderate,6,2,0,0,0,1,1
+challenging,6,0,0,2,1,0,1
